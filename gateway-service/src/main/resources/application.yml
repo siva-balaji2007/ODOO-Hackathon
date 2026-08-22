@@ -24,6 +24,9 @@ zuul:
     employee:
       path: /employees/**
       serviceId: employee-service
+    attendance:
+      path: /attendance/**
+      serviceId: attendance-service
     payroll:
       path: /contrats/**
       serviceId: contract-service

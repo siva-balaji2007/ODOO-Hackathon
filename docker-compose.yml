@@ -46,6 +46,19 @@ services:
     links:
       - discovery
 
+  attendance-service:
+    image: hrms/attendance-service
+    container_name: attendance-service
+    build:
+      context: ./attendance-service
+      dockerfile: Dockerfile
+    ports:
+      - "7777:8083"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+    links:
+      - discovery
+
   position-service:
     image: hrms/position-service
     container_name: position-service

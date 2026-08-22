@@ -29,6 +29,7 @@
         <module>customer-service</module>
         <module>contrat-service</module>
         <module>conge-service</module> 
+        <module>attendance-service</module>
     </modules>
 
     <dependencies>
