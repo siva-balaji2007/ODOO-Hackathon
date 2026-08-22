@@ -17,7 +17,7 @@ import tn.esprit.intelligence.security.UserPrincipal;
 import tn.esprit.intelligence.service.IntelligenceService;
 
 @RestController
-@RequestMapping({"/api/intelligence", "/intelligence"})
+@RequestMapping({"/api/intelligence", "/intelligence", ""})
 public class IntelligenceController {
 
     @Autowired
@@ -28,7 +28,7 @@ public class IntelligenceController {
 
     /**
      * Primary HR Operational Insights Feed
-     * GET /api/intelligence/insights
+     * GET /api/intelligence/insights or /insights
      */
     @GetMapping("/insights")
     public ResponseEntity<ApiResponse<InsightsResponse>> getInsights(
@@ -44,7 +44,7 @@ public class IntelligenceController {
 
     /**
      * Real-time Operational HR Metrics
-     * GET /api/intelligence/metrics
+     * GET /api/intelligence/metrics or /metrics
      */
     @GetMapping("/metrics")
     public ResponseEntity<ApiResponse<MetricsResponse>> getMetrics(HttpServletRequest request) {
@@ -55,7 +55,7 @@ public class IntelligenceController {
 
     /**
      * Compact HR Executive Summary & Top Issue
-     * GET /api/intelligence/summary
+     * GET /api/intelligence/summary or /summary
      */
     @GetMapping("/summary")
     public ResponseEntity<ApiResponse<SummaryResponse>> getSummary(HttpServletRequest request) {
@@ -66,7 +66,7 @@ public class IntelligenceController {
 
     /**
      * Department-level Deterministic Operational Risk Scorecards (0-100)
-     * GET /api/intelligence/risks
+     * GET /api/intelligence/risks or /risks
      */
     @GetMapping("/risks")
     public ResponseEntity<ApiResponse<List<DepartmentRiskScore>>> getDepartmentRisks(HttpServletRequest request) {
@@ -77,7 +77,7 @@ public class IntelligenceController {
 
     /**
      * Top Operational Risk Decision for HR Command Banner
-     * GET /api/intelligence/risks/top
+     * GET /api/intelligence/risks/top or /risks/top
      */
     @GetMapping("/risks/top")
     public ResponseEntity<ApiResponse<DepartmentRiskScore>> getTopOperationalRisk(HttpServletRequest request) {

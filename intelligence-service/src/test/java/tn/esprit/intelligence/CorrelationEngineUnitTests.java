@@ -41,8 +41,8 @@ public class CorrelationEngineUnitTests {
         leave.setStatus("PENDING");
         leave.setAvailabilityRatio(40.0);
         leave.setAvailabilityWarning(true);
-        leave.setStartDate("2026-08-25");
-        leave.setEndDate("2026-08-27");
+        leave.setStartDate(java.time.LocalDate.parse("2026-08-25"));
+        leave.setEndDate(java.time.LocalDate.parse("2026-08-27"));
         leaves.add(leave);
 
         List<AttendanceAnomalyDto> anomalies = new ArrayList<>();

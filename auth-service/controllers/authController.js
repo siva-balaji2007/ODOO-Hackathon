@@ -41,27 +41,16 @@ const generateRefreshToken = (user) => {
   );
 };
 
-/**
- * Register User
- * POST /api/auth/register
- */
 const register = async (req, res) => {
   try {
-    let { employeeId, email, password, role, username, isAdmin } = req.body;
+    let { employeeId, email, password, username } = req.body;
 
-    // Normalize and support legacy payload fields
+    // Normalize inputs
     email = email ? email.toLowerCase().trim() : '';
     employeeId = employeeId ? employeeId.trim() : (username ? username.trim() : '');
     
-    if (!role) {
-      if (isAdmin === 1 || isAdmin === true || isAdmin === '1') {
-        role = 'ADMIN';
-      } else {
-        role = 'EMPLOYEE';
-      }
-    } else {
-      role = role.toString().toUpperCase().trim();
-    }
+    // Public registration MUST always force EMPLOYEE role to prevent unauthorized role escalation
+    const role = 'EMPLOYEE';
 
     // Validations
     if (!email) {
@@ -523,6 +512,100 @@ const healthCheck = (req, res) => {
   });
 };
 
+/**
+ * Provision HR Account (Admin Only)
+ * POST /api/auth/provision-hr or POST /api/users/hr
+ */
+const provisionHr = async (req, res) => {
+  try {
+    let { employeeId, email, password, username, name } = req.body;
+
+    email = email ? email.toLowerCase().trim() : '';
+    employeeId = employeeId ? employeeId.trim() : '';
+
+    if (!email || !password || !employeeId) {
+      return res.status(400).json({
+        success: false,
+        code: 'VALIDATION_ERROR',
+        message: 'Email, password, and employeeId are required to provision an HR account.'
+      });
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({
+        success: false,
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid email address format'
+      });
+    }
+
+    const existingEmail = await User.findOne({ email });
+    if (existingEmail) {
+      return res.status(409).json({
+        success: false,
+        code: 'EMAIL_ALREADY_EXISTS',
+        message: 'A user with this email already exists'
+      });
+    }
+
+    const existingEmp = await User.findOne({ employeeId });
+    if (existingEmp) {
+      return res.status(409).json({
+        success: false,
+        code: 'EMPLOYEE_ALREADY_EXISTS',
+        message: 'A user with this employee ID already exists'
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    const hrUser = await User.create({
+      employeeId,
+      email,
+      passwordHash,
+      role: 'HR',
+      status: 'ACTIVE',
+      emailVerified: true,
+      username: username || name || employeeId
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: 'HR account provisioned successfully',
+      user: hrUser.toAuthJSON()
+    });
+  } catch (error) {
+    console.error('HR provisioning error:', error);
+    return res.status(500).json({
+      success: false,
+      code: 'INTERNAL_SERVER_ERROR',
+      message: 'An unexpected error occurred during HR provisioning'
+    });
+  }
+};
+
+/**
+ * Get All HR Users (Admin Only)
+ * GET /api/auth/users/hr
+ */
+const getHrUsers = async (req, res) => {
+  try {
+    const hrUsers = await User.find({ role: 'HR' }).select('-passwordHash -refreshToken');
+    return res.status(200).json({
+      success: true,
+      users: hrUsers.map(u => u.toAuthJSON())
+    });
+  } catch (error) {
+    console.error('Get HR users error:', error);
+    return res.status(500).json({
+      success: false,
+      code: 'INTERNAL_SERVER_ERROR',
+      message: 'An error occurred while fetching HR users'
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
@@ -532,6 +615,9 @@ module.exports = {
   refreshToken,
   logout,
   healthCheck,
+  provisionHr,
+  getHrUsers,
   generateToken,
   generateRefreshToken
 };
+

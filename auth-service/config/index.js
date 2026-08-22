@@ -34,9 +34,9 @@ module.exports = {
   },
   get adminSeed() {
     return {
-      employeeId: process.env.ADMIN_SEED_EMPLOYEE_ID || 'EMP0001',
-      email: process.env.ADMIN_SEED_EMAIL || 'admin@dayflow.com',
-      password: process.env.ADMIN_SEED_PASSWORD || 'Admin@123456',
+      employeeId: process.env.DAYFLOW_ADMIN_EMPLOYEE_ID || 'ADM001',
+      email: process.env.DAYFLOW_ADMIN_EMAIL || 'sivabalajij4@gmail.com',
+      password: process.env.DAYFLOW_ADMIN_PASSWORD || '123456789',
       role: 'ADMIN'
     };
   }

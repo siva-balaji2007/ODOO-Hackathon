@@ -1,5 +1,5 @@
 // Centralized API Gateway Client with JWT authentication and resilient error handling
-const API_BASE_URL = import.meta.env.VITE_API_GATEWAY_URL || "/api";
+const API_BASE_URL = import.meta.env.VITE_API_GATEWAY_URL || "http://localhost:8765/api";
 
 export class ApiError extends Error {
   constructor(message, status, data) {
@@ -15,6 +15,7 @@ export async function apiClient(endpoint, { body, headers: customHeaders, method
   
   const headers = {
     "Content-Type": "application/json",
+    "X-Requested-With": "XMLHttpRequest",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...customHeaders,
   };
@@ -36,7 +37,6 @@ export async function apiClient(endpoint, { body, headers: customHeaders, method
 
     // Handle 401 Unauthorized globally
     if (response.status === 401) {
-      // If token expired or invalid, handle cleanup if not on auth endpoints
       if (!endpoint.includes("/auth/login") && !endpoint.includes("/auth/register")) {
         console.warn("Session expired or unauthorized request. Clearing auth state.");
       }

@@ -3,14 +3,12 @@ import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 import { ToastContainer } from "../ui/Toast";
 
-export function PageLayout({ children, activeNav, setActiveNav, title }) {
+export function PageLayout({ children, title }) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#FAFAF7] flex text-[#1B2420] font-sans antialiased">
+    <div className="min-h-screen bg-[#F8FAFC] flex text-[#0F172A] font-sans antialiased">
       <Sidebar
-        activeNav={activeNav}
-        setActiveNav={setActiveNav}
         isMobileOpen={isMobileOpen}
         setIsMobileOpen={setIsMobileOpen}
       />

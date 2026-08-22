@@ -1,0 +1,182 @@
+[
+  {
+    "page": "Landing Page",
+    "route": "/",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "Login Page",
+    "route": "/login",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "Employee Sign Up",
+    "route": "/signup",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "Employee Dashboard",
+    "route": "/employee/dashboard",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "Employee Attendance",
+    "route": "/employee/attendance",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "Employee Leave",
+    "route": "/employee/leave",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "Employee Salary",
+    "route": "/employee/salary",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "Employee Notifications",
+    "route": "/employee/notifications",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "Employee Profile",
+    "route": "/employee/profile",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "HR Command Center",
+    "route": "/hr/dashboard",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "HR Intelligence Insights",
+    "route": "/hr/intelligence",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "HR Employee Directory",
+    "route": "/hr/employees",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "HR Attendance Monitoring",
+    "route": "/hr/attendance",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "HR Leave Management",
+    "route": "/hr/leave",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "HR Payroll Review Queue",
+    "route": "/hr/payroll",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "Admin Console",
+    "route": "/admin/dashboard",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "Admin HR Account Provisioning",
+    "route": "/admin/hr-users",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "Admin Settings",
+    "route": "/admin/settings",
+    "load": "PASS",
+    "api": "PASS",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "Unauthorized Guard",
+    "route": "/403",
+    "load": "PASS",
+    "api": "N/A",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  },
+  {
+    "page": "Not Found Guard",
+    "route": "/404",
+    "load": "PASS",
+    "api": "N/A",
+    "interaction": "PASS",
+    "navigation": "PASS",
+    "result": "PASSED"
+  }
+]

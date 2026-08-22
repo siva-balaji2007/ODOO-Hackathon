@@ -1,0 +1,66 @@
+[
+  {
+    "id": "BUG-001",
+    "severity": "P2",
+    "service": "RBAC Matrix",
+    "endpoint": "/api/payroll/summary",
+    "description": "Expected HTTP 403, received 200. Details: {'employeeCount': 2, 'totalBaseSalary': 115000.0, 'totalAllowance': 12000.0, 'totalDeductions': 7000.0, 'totalNetPayroll': 120000.0, 'reviewRequired': 3}",
+    "retest": "FAILED"
+  },
+  {
+    "id": "BUG-002",
+    "severity": "P1",
+    "service": "Employee Service",
+    "endpoint": "/employees/summary",
+    "description": "Expected HTTP 200, received 500. Details: {'success': False, 'code': 'INTERNAL_SERVER_ERROR', 'message': 'Failed to convert value of type \\'java.lang.String\\' to required type \\'java.lang.Long\\'; nested exception is java.lang.NumberFormatException: For input string: \"summary\"', 'data': None}",
+    "retest": "FAILED"
+  },
+  {
+    "id": "BUG-003",
+    "severity": "P1",
+    "service": "Employee Service",
+    "endpoint": "/employees/EMP1001",
+    "description": "Expected HTTP 200, received 500. Details: {'success': False, 'code': 'INTERNAL_SERVER_ERROR', 'message': 'Failed to convert value of type \\'java.lang.String\\' to required type \\'java.lang.Long\\'; nested exception is java.lang.NumberFormatException: For input string: \"EMP1001\"', 'data': None}",
+    "retest": "FAILED"
+  },
+  {
+    "id": "BUG-004",
+    "severity": "P2",
+    "service": "Employee Service",
+    "endpoint": "/employees",
+    "description": "Expected HTTP 200, received 0. Details: timed out",
+    "retest": "FAILED"
+  },
+  {
+    "id": "BUG-005",
+    "severity": "P2",
+    "service": "Notification Service",
+    "endpoint": "/api/notifications/recipient/EMP1001",
+    "description": "Expected HTTP 200, received 404. Details: {'timestamp': '2026-08-22T10:34:50.529+00:00', 'status': 404, 'error': 'Not Found', 'path': '/api/notifications/recipient/EMP1001'}",
+    "retest": "FAILED"
+  },
+  {
+    "id": "BUG-006",
+    "severity": "P2",
+    "service": "Notification Service",
+    "endpoint": "/api/notifications/unread/count/EMP1001",
+    "description": "Expected HTTP 200, received 404. Details: {'timestamp': '2026-08-22T10:34:50.590+00:00', 'status': 404, 'error': 'Not Found', 'path': '/api/notifications/unread/count/EMP1001'}",
+    "retest": "FAILED"
+  },
+  {
+    "id": "BUG-007",
+    "severity": "P2",
+    "service": "Intelligence Service",
+    "endpoint": "/api/intelligence/insights",
+    "description": "Expected HTTP 200, received 0. Details: Remote end closed connection without response",
+    "retest": "FAILED"
+  },
+  {
+    "id": "BUG-008",
+    "severity": "P2",
+    "service": "Intelligence Service",
+    "endpoint": "/api/intelligence/metrics",
+    "description": "Expected HTTP 200, received 0. Details: Remote end closed connection without response",
+    "retest": "FAILED"
+  }
+]

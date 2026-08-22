@@ -76,24 +76,24 @@ export function HeroAttendanceCard() {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E4E1D3] p-6 shadow-xs relative overflow-hidden">
+    <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-xs relative overflow-hidden">
       <div className="flex items-center justify-between mb-4">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#66716A]">
+        <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
           TODAY'S WORKDAY
         </span>
 
         {isCheckedIn ? (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#DEEEE4] text-[#3E8368]">
-            <span className="w-2 h-2 rounded-full bg-[#3E8368] animate-ping" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#ECFDF5] text-[#059669] border border-[#10B981]/20">
+            <span className="w-2 h-2 rounded-full bg-[#059669] animate-ping" />
             PRESENT ({attendance?.status || "PRESENT"})
           </span>
         ) : isCheckedOut ? (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#DFEAE3] text-[#24503F]">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#EEF2FF] text-[#4F46E5] border border-[#6366F1]/20">
             COMPLETED ({attendance?.workingHours || "8.5"} hrs)
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FAFAF7] text-[#66716A] border border-[#E4E1D3]">
-            <span className="w-2 h-2 rounded-full bg-[#9AA39C]" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0]">
+            <span className="w-2 h-2 rounded-full bg-[#94A3B8]" />
             NOT CHECKED IN
           </span>
         )}
@@ -103,25 +103,25 @@ export function HeroAttendanceCard() {
         <div className="space-y-4">
           <div className="flex items-baseline justify-between">
             <div>
-              <span className="text-xs text-[#66716A] block">Punch-In Timestamp</span>
-              <span className="text-2xl font-bold text-[#1B2420] font-mono">{attendance?.checkInTime}</span>
+              <span className="text-xs text-[#64748B] block">Punch-In Timestamp</span>
+              <span className="text-2xl font-bold text-[#0F172A] font-mono">{attendance?.checkInTime}</span>
             </div>
             <div className="text-right">
-              <span className="text-xs text-[#66716A] block">Live Working Duration</span>
-              <span className="text-2xl font-mono font-bold text-[#24503F]">
+              <span className="text-xs text-[#64748B] block">Live Working Duration</span>
+              <span className="text-2xl font-mono font-bold text-[#4F46E5]">
                 {workingDuration}
               </span>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#E4E1D3] flex items-center justify-between">
-            <p className="text-xs text-[#66716A]">Standard shift: 09:00 AM — 06:00 PM</p>
+          <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between">
+            <p className="text-xs text-[#64748B]">Standard shift: 09:00 AM — 06:00 PM</p>
             <Button
               variant="outline"
               size="md"
               loading={loading}
               onClick={handleCheckOut}
-              className="text-[#BE5238] border-[#BE5238]/30 hover:bg-[#F6E0D7] font-bold"
+              className="text-[#DC2626] border-[#DC2626]/30 hover:bg-[#FEF2F2] font-bold"
             >
               <Sunset className="w-4 h-4 mr-1.5" /> Check Out
             </Button>
@@ -130,19 +130,19 @@ export function HeroAttendanceCard() {
       ) : (
         <div className="space-y-4">
           <div>
-            <p className="text-sm font-semibold text-[#1B2420] mb-1">
+            <p className="text-sm font-semibold text-[#0F172A] mb-1">
               {isCheckedOut ? "Workday shift completed." : "Shift window active: 09:00 AM"}
             </p>
-            <p className="text-xs text-[#66716A]">
+            <p className="text-xs text-[#64748B]">
               {isCheckedOut
                 ? `Checked out at ${attendance?.checkOutTime}. Total hours: ${attendance?.workingHours || "8.5"} hrs.`
                 : "Record your attendance punch to start tracking working hours."}
             </p>
           </div>
 
-          <div className="pt-3 flex items-center justify-between border-t border-[#E4E1D3]">
-            <span className="text-xs text-[#66716A] flex items-center gap-1">
-              <Clock className="w-4 h-4 text-[#24503F]" /> Standard Shift: 9:00 AM - 6:00 PM
+          <div className="pt-3 flex items-center justify-between border-t border-[#E2E8F0]">
+            <span className="text-xs text-[#64748B] flex items-center gap-1">
+              <Clock className="w-4 h-4 text-[#4F46E5]" /> Standard Shift: 9:00 AM - 6:00 PM
             </span>
 
             {!isCheckedOut && (
@@ -151,7 +151,7 @@ export function HeroAttendanceCard() {
                 size="md"
                 loading={loading}
                 onClick={handleCheckIn}
-                className="font-bold"
+                className="font-bold bg-[#4F46E5] hover:bg-[#4338CA] text-white"
               >
                 <Sunrise className="w-4 h-4 mr-1.5" /> Check In Now
               </Button>

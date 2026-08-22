@@ -94,6 +94,19 @@ services:
       - discovery
       - notification-service
 
+  intelligence-service:
+    image: hrms/intelligence-service
+    container_name: intelligence-service
+    build:
+      context: ./intelligence-service
+      dockerfile: Dockerfile
+    ports:
+      - "8086:8086"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+    depends_on:
+      - discovery
+
   notification-service:
     image: hrms/notification-service
     container_name: notification-service
@@ -225,7 +238,7 @@ services:
       - discovery
 
   frontend:
-    image: node:18-alpine
+    image: node:20-alpine
     container_name: frontend-ui
     working_dir: /app
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
@@ -238,7 +251,7 @@ services:
       - gateway
 
   client-side:
-    image: node:18-alpine
+    image: node:20-alpine
     container_name: client-side-ui
     working_dir: /app
     command: sh -c "npm install && npm start -- --host 0.0.0.0 --port 4200"

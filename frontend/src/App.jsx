@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { NotificationProvider } from "./context/NotificationContext";
 import { IntelligenceProvider } from "./context/IntelligenceContext";
@@ -32,6 +33,7 @@ import { HrEmployeeDirectory } from "./pages/hr/HrEmployeeDirectory";
 // Admin Pages
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
 import { AdminSettings } from "./pages/admin/AdminSettings";
+import { AdminHrUsers } from "./pages/admin/AdminHrUsers";
 
 // Shared Pages
 import { NotificationsPage } from "./pages/shared/NotificationsPage";
@@ -44,10 +46,11 @@ function GlobalStyle() {
 
       body {
         font-family: 'Inter', sans-serif;
-        background-color: #FAFAF7;
-        color: #1B2420;
+        background-color: #F8FAFC;
+        color: #0F172A;
         margin: 0;
         padding: 0;
+        overflow-x: hidden;
       }
       .font-mono {
         font-family: 'IBM Plex Mono', monospace;
@@ -57,154 +60,305 @@ function GlobalStyle() {
         height: 6px;
       }
       .df-scrollbar::-webkit-scrollbar-thumb {
-        background: #E4E1D3;
+        background: #CBD5E1;
         border-radius: 10px;
       }
+
+      /* Keyframe Animations */
       @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(4px); }
+        from { opacity: 0; transform: translateY(8px); }
         to { opacity: 1; transform: translateY(0); }
       }
+      @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-10px) rotate(1deg); }
+      }
+      @keyframes pulseGlow {
+        0%, 100% { box-shadow: 0 0 15px rgba(79, 70, 229, 0.2); }
+        50% { box-shadow: 0 0 30px rgba(99, 102, 241, 0.4); }
+      }
+
       .animate-fade-in {
-        animation: fadeIn 0.2s ease-out forwards;
+        animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      .animate-float {
+        animation: floatSlow 6s ease-in-out infinite;
+      }
+      .animate-pulse-glow {
+        animation: pulseGlow 3s infinite ease-in-out;
       }
     `}</style>
   );
 }
 
-function MainApp() {
-  const { isAuthenticated, role, isHr, isAdmin, isEmployee } = useAuth();
-  const [publicView, setPublicView] = useState("landing"); // landing | login | register
-  const [activeNav, setActiveNav] = useState("dashboard");
+// Protected Route Guard with Role Verification
+function ProtectedRoute({ allowedRoles, title, children }) {
+  const { isAuthenticated, role, loading } = useAuth();
+  const location = useLocation();
 
-  // Keep navigation synchronized when role changes
-  useEffect(() => {
-    if (isAdmin) {
-      if (!activeNav.startsWith("admin-") && !activeNav.startsWith("hr-")) {
-        setActiveNav("admin-dashboard");
-      }
-    } else if (isHr) {
-      if (!activeNav.startsWith("hr-")) {
-        setActiveNav("hr-dashboard");
-      }
-    } else {
-      if (activeNav.startsWith("hr-") || activeNav.startsWith("admin-")) {
-        setActiveNav("dashboard");
-      }
-    }
-  }, [role, isHr, isAdmin]);
-
-  // Unauthenticated Public Flow
-  if (!isAuthenticated) {
-    if (publicView === "login") {
-      return (
-        <Login
-          onNavigateRegister={() => setPublicView("register")}
-          onNavigateLanding={() => setPublicView("landing")}
-        />
-      );
-    }
-    if (publicView === "register") {
-      return (
-        <Register
-          onNavigateLogin={() => setPublicView("login")}
-          onNavigateLanding={() => setPublicView("landing")}
-        />
-      );
-    }
+  if (loading) {
     return (
-      <LandingPage
-        onNavigateLogin={() => setPublicView("login")}
-        onNavigateSignup={() => setPublicView("register")}
-        onEnterApp={() => setPublicView("login")}
-      />
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center text-sm font-bold text-[#64748B]">
+        Loading workspace credentials...
+      </div>
     );
   }
 
-  // Navigation Title Mapping
-  const navTitles = {
-    dashboard: "Employee Workday Dashboard",
-    attendance: "Attendance & Time Tracking",
-    leave: "Leave Management & Accruals",
-    salary: "Compensation & Monthly Salary",
-    notifications: "My Notifications",
-    profile: "Employee Profile & Settings",
-    "hr-dashboard": "HR Operational Control Center",
-    "hr-insights": "Operational Intelligence Feed",
-    "hr-directory": "Workforce Directory",
-    "hr-attendance": "Workforce Attendance Monitoring",
-    "hr-leave": "Leave Management & Capacity",
-    "hr-payroll": "Payroll Operations & Variance Queue",
-    "hr-notifications": "HR Operational Alerts",
-    "admin-dashboard": "Enterprise Admin Console",
-    "admin-settings": "Workspace Settings",
-  };
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
 
-  // Role Guard Check
-  const isAccessingHrOrAdmin = activeNav.startsWith("hr-") || activeNav.startsWith("admin-");
-  if (isEmployee && isAccessingHrOrAdmin) {
-    return <Unauthorized403 onNavigateHome={() => setActiveNav("dashboard")} />;
+  if (allowedRoles && !allowedRoles.includes(role)) {
+    return <Navigate to="/403" replace />;
   }
 
   return (
-    <PageLayout
-      activeNav={activeNav}
-      setActiveNav={setActiveNav}
-      title={navTitles[activeNav] || "DAYFLOW Portal"}
-    >
-      <div className="animate-fade-in">
-        {/* EMPLOYEE PORTAL VIEWS */}
-        {isEmployee && (
-          <>
-            {activeNav === "dashboard" && <EmployeeDashboard onNavigate={setActiveNav} />}
-            {activeNav === "attendance" && <EmployeeAttendance />}
-            {activeNav === "leave" && <EmployeeLeave />}
-            {activeNav === "salary" && <EmployeeSalary />}
-            {activeNav === "notifications" && <NotificationsPage onNavigate={setActiveNav} />}
-            {activeNav === "profile" && <EmployeeProfile />}
-          </>
-        )}
-
-        {/* HR CONTROL CENTER VIEWS */}
-        {isHr && !isAdmin && (
-          <>
-            {activeNav === "hr-dashboard" && <HrDashboard onNavigate={setActiveNav} />}
-            {activeNav === "hr-insights" && <HrInsights onNavigate={setActiveNav} />}
-            {activeNav === "hr-directory" && <HrEmployeeDirectory />}
-            {activeNav === "hr-attendance" && <HrAttendance />}
-            {activeNav === "hr-leave" && <HrLeaveManagement />}
-            {activeNav === "hr-payroll" && <HrPayroll />}
-            {activeNav === "hr-notifications" && <NotificationsPage onNavigate={setActiveNav} />}
-          </>
-        )}
-
-        {/* ADMIN CONSOLE VIEWS */}
-        {isAdmin && (
-          <>
-            {activeNav === "admin-dashboard" && <AdminDashboard onNavigate={setActiveNav} />}
-            {activeNav === "hr-insights" && <HrInsights onNavigate={setActiveNav} />}
-            {activeNav === "hr-directory" && <HrEmployeeDirectory />}
-            {activeNav === "hr-attendance" && <HrAttendance />}
-            {activeNav === "hr-leave" && <HrLeaveManagement />}
-            {activeNav === "hr-payroll" && <HrPayroll />}
-            {activeNav === "admin-settings" && <AdminSettings onNavigate={setActiveNav} />}
-            {activeNav === "hr-notifications" && <NotificationsPage onNavigate={setActiveNav} />}
-          </>
-        )}
-      </div>
+    <PageLayout title={title}>
+      <div className="animate-fade-in">{children}</div>
     </PageLayout>
+  );
+}
+
+// Public Route Wrapper (Redirects to Dashboard if authenticated)
+function PublicOnlyRoute({ children }) {
+  const { isAuthenticated, role, loading } = useAuth();
+
+  if (loading) return null;
+
+  if (isAuthenticated) {
+    if (role === "ADMIN") return <Navigate to="/admin/dashboard" replace />;
+    if (role === "HR") return <Navigate to="/hr/dashboard" replace />;
+    return <Navigate to="/employee/dashboard" replace />;
+  }
+
+  return children;
+}
+
+// Root Route Handler
+function RootRoute() {
+  const { isAuthenticated, role, loading } = useAuth();
+
+  if (loading) return null;
+
+  if (isAuthenticated) {
+    if (role === "ADMIN") return <Navigate to="/admin/dashboard" replace />;
+    if (role === "HR") return <Navigate to="/hr/dashboard" replace />;
+    return <Navigate to="/employee/dashboard" replace />;
+  }
+
+  return <LandingPage />;
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      {/* Public Routes */}
+      <Route path="/" element={<RootRoute />} />
+      <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
+      <Route path="/signup" element={<PublicOnlyRoute><Register /></PublicOnlyRoute>} />
+      <Route path="/403" element={<Unauthorized403 />} />
+      <Route path="/404" element={<NotFound404 />} />
+
+      {/* EMPLOYEE ROUTES */}
+      <Route
+        path="/employee/dashboard"
+        element={
+          <ProtectedRoute allowedRoles={["EMPLOYEE", "HR", "ADMIN"]} title="Employee Workday Dashboard">
+            <EmployeeDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/employee/attendance"
+        element={
+          <ProtectedRoute allowedRoles={["EMPLOYEE", "HR", "ADMIN"]} title="Attendance & Time Tracking">
+            <EmployeeAttendance />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/employee/leave"
+        element={
+          <ProtectedRoute allowedRoles={["EMPLOYEE", "HR", "ADMIN"]} title="Leave Management & Accruals">
+            <EmployeeLeave />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/employee/salary"
+        element={
+          <ProtectedRoute allowedRoles={["EMPLOYEE", "HR", "ADMIN"]} title="Compensation & Monthly Salary">
+            <EmployeeSalary />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/employee/notifications"
+        element={
+          <ProtectedRoute allowedRoles={["EMPLOYEE", "HR", "ADMIN"]} title="My Notifications">
+            <NotificationsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/employee/profile"
+        element={
+          <ProtectedRoute allowedRoles={["EMPLOYEE", "HR", "ADMIN"]} title="Employee Profile & Settings">
+            <EmployeeProfile />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* HR ROUTES */}
+      <Route
+        path="/hr/dashboard"
+        element={
+          <ProtectedRoute allowedRoles={["HR", "ADMIN"]} title="HR Operational Control Center">
+            <HrDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/hr/employees"
+        element={
+          <ProtectedRoute allowedRoles={["HR", "ADMIN"]} title="Workforce Directory">
+            <HrEmployeeDirectory />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/hr/attendance"
+        element={
+          <ProtectedRoute allowedRoles={["HR", "ADMIN"]} title="Workforce Attendance Monitoring">
+            <HrAttendance />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/hr/leave"
+        element={
+          <ProtectedRoute allowedRoles={["HR", "ADMIN"]} title="Leave Management & Capacity">
+            <HrLeaveManagement />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/hr/payroll"
+        element={
+          <ProtectedRoute allowedRoles={["HR", "ADMIN"]} title="Payroll Operations & Variance Queue">
+            <HrPayroll />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/hr/intelligence"
+        element={
+          <ProtectedRoute allowedRoles={["HR", "ADMIN"]} title="Operational Intelligence Feed">
+            <HrInsights />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/hr/notifications"
+        element={
+          <ProtectedRoute allowedRoles={["HR", "ADMIN"]} title="HR Operational Alerts">
+            <NotificationsPage />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ADMIN ROUTES */}
+      <Route
+        path="/admin/dashboard"
+        element={
+          <ProtectedRoute allowedRoles={["ADMIN"]} title="Enterprise Admin Console">
+            <AdminDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/employees"
+        element={
+          <ProtectedRoute allowedRoles={["ADMIN"]} title="Workforce Directory (Admin)">
+            <HrEmployeeDirectory />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/attendance"
+        element={
+          <ProtectedRoute allowedRoles={["ADMIN"]} title="Workforce Attendance Monitoring">
+            <HrAttendance />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/leave"
+        element={
+          <ProtectedRoute allowedRoles={["ADMIN"]} title="Leave Management & Capacity">
+            <HrLeaveManagement />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/payroll"
+        element={
+          <ProtectedRoute allowedRoles={["ADMIN"]} title="Payroll Review & Approvals">
+            <HrPayroll />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/intelligence"
+        element={
+          <ProtectedRoute allowedRoles={["ADMIN"]} title="Operational Intelligence Engine">
+            <HrInsights />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/notifications"
+        element={
+          <ProtectedRoute allowedRoles={["ADMIN"]} title="Admin Notifications">
+            <NotificationsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/hr-users"
+        element={
+          <ProtectedRoute allowedRoles={["ADMIN"]} title="HR Account Provisioning & Users">
+            <AdminHrUsers />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/settings"
+        element={
+          <ProtectedRoute allowedRoles={["ADMIN"]} title="Workspace Settings">
+            <AdminSettings />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Catch-all 404 Route */}
+      <Route path="*" element={<NotFound404 />} />
+    </Routes>
   );
 }
 
 export default function App() {
   return (
-    <AuthProvider>
-      <NotificationProvider>
-        <IntelligenceProvider>
-          <GlobalStyle />
-          <MainApp />
-          <ToastContainer />
-        </IntelligenceProvider>
-      </NotificationProvider>
-    </AuthProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <NotificationProvider>
+          <IntelligenceProvider>
+            <GlobalStyle />
+            <AppRoutes />
+            <ToastContainer />
+          </IntelligenceProvider>
+        </NotificationProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }

@@ -5,10 +5,8 @@ D:\hackathon-odoo\github-repo-of-hrms\hrms-microservice-odoo\position-service\sr
 D:\hackathon-odoo\github-repo-of-hrms\hrms-microservice-odoo\position-service\src\main\java\pl\piomin\microservices\position\service\DepartmentService.java
 D:\hackathon-odoo\github-repo-of-hrms\hrms-microservice-odoo\position-service\src\main\java\pl\piomin\microservices\position\service\PositionService.java
 D:\hackathon-odoo\github-repo-of-hrms\hrms-microservice-odoo\position-service\src\main\java\pl\piomin\microservices\position\service\DepartmentServiceImpl.java
-D:\hackathon-odoo\github-repo-of-hrms\hrms-microservice-odoo\position-service\src\main\java\pl\piomin\microservices\position\service\JobApplicantsService.java
 D:\hackathon-odoo\github-repo-of-hrms\hrms-microservice-odoo\position-service\src\main\java\pl\piomin\microservices\position\repository\PositionRepository.java
 D:\hackathon-odoo\github-repo-of-hrms\hrms-microservice-odoo\position-service\src\main\java\pl\piomin\microservices\position\config\CustomerConfiguration.java
-D:\hackathon-odoo\github-repo-of-hrms\hrms-microservice-odoo\position-service\src\main\java\pl\piomin\microservices\position\api\Api.java
 D:\hackathon-odoo\github-repo-of-hrms\hrms-microservice-odoo\position-service\src\main\java\pl\piomin\microservices\position\api\DepartmentApi.java
 D:\hackathon-odoo\github-repo-of-hrms\hrms-microservice-odoo\position-service\src\main\java\pl\piomin\microservices\position\api\PositionApi.java
 D:\hackathon-odoo\github-repo-of-hrms\hrms-microservice-odoo\position-service\src\main\java\pl\piomin\microservices\position\PositionServiceApplication.java

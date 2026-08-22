@@ -1,0 +1,101 @@
+[
+  {
+    "service": "auth-service",
+    "port": 6666,
+    "eureka": "auth-service",
+    "gateway": "/api/auth/**",
+    "db": "MongoDB (auth)",
+    "status": "UP",
+    "latency_ms": 42.46
+  },
+  {
+    "service": "employee-service",
+    "port": 1111,
+    "eureka": "EMPLOYEE-SERVICE",
+    "gateway": "/api/employees/**",
+    "db": "MongoDB / H2",
+    "status": "UP",
+    "latency_ms": 20.98
+  },
+  {
+    "service": "attendance-service",
+    "port": 7777,
+    "eureka": "ATTENDANCE-SERVICE",
+    "gateway": "/api/attendance/**",
+    "db": "MongoDB (attendance)",
+    "status": "UP",
+    "latency_ms": 21.99
+  },
+  {
+    "service": "leave-service",
+    "port": 8888,
+    "eureka": "LEAVE-SERVICE",
+    "gateway": "/api/leaves/**",
+    "db": "MongoDB (leaves)",
+    "status": "UP",
+    "latency_ms": 26.21
+  },
+  {
+    "service": "payroll-service",
+    "port": 8084,
+    "eureka": "PAYROLL-SERVICE",
+    "gateway": "/api/payroll/**",
+    "db": "H2 / In-Memory",
+    "status": "UP",
+    "latency_ms": 38.97
+  },
+  {
+    "service": "notification-service",
+    "port": 8085,
+    "eureka": "NOTIFICATION-SERVICE",
+    "gateway": "/api/notifications/**",
+    "db": "H2 / In-Memory",
+    "status": "UP",
+    "latency_ms": 24.83
+  },
+  {
+    "service": "intelligence-service",
+    "port": 8086,
+    "eureka": "INTELLIGENCE-SERVICE",
+    "gateway": "/api/intelligence/**",
+    "db": "Engine Intersect",
+    "status": "UP",
+    "latency_ms": 8.04
+  },
+  {
+    "service": "gateway-service",
+    "port": 8765,
+    "eureka": "GATEWAY-SERVICE",
+    "gateway": "Central Edge (/api/*)",
+    "db": "None (Zuul Proxy)",
+    "status": "UP",
+    "latency_ms": 64.65
+  },
+  {
+    "service": "discovery-service",
+    "port": 8761,
+    "eureka": "DISCOVERY-SERVICE",
+    "gateway": "Service Registry",
+    "db": "None (Eureka)",
+    "status": "UP",
+    "latency_ms": 45.54
+  },
+  {
+    "service": "zipkin-service",
+    "port": 9411,
+    "eureka": "ZIPKIN-SERVICE",
+    "gateway": "Distributed Tracing",
+    "db": "In-Memory Tracing",
+    "status": "UP",
+    "latency_ms": 17.77
+  },
+  {
+    "service": "frontend",
+    "port": 5174,
+    "eureka": "N/A",
+    "gateway": "UI Client",
+    "db": "LocalStorage / React State",
+    "status": "UP",
+    "latency_ms": 7.96
+  }
+]

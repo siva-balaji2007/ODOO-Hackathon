@@ -28,19 +28,24 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
 // Root & Health check routes
-app.get('/', (req, res) => {
-  res.json({
-    name: 'DAYFLOW Auth Microservice',
-    status: 'UP',
-    version: '1.0.0'
-  });
+app.get('/', (req, res, next) => {
+  if (req.path === '/') {
+    return res.json({
+      name: 'DAYFLOW Auth Microservice',
+      status: 'UP',
+      version: '1.0.0'
+    });
+  }
+  next();
 });
 
 app.get('/health', authController.healthCheck);
 app.get('/api/health', authController.healthCheck);
 
-// DAYFLOW Auth Routes
+// DAYFLOW Auth Routes (Mount on /api/auth, /auth, and root / to support Zuul proxy stripped paths)
 app.use('/api/auth', authRouter);
+app.use('/auth', authRouter);
+app.use('/', authRouter);
 
 // Legacy & User Routes
 app.use('/', usersRouter);

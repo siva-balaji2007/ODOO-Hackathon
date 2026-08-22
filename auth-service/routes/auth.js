@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
-const { authenticate } = require('../middlewares/auth');
+const { authenticate, authorize } = require('../middlewares/auth');
 
 // Public authentication routes
 router.post('/register', authController.register);
@@ -14,5 +14,9 @@ router.get('/health', authController.healthCheck);
 // Protected routes
 router.get('/me', authenticate, authController.getMe);
 router.post('/logout', authenticate, authController.logout);
+
+// Admin-Only HR Provisioning & Management Routes
+router.post('/provision-hr', authenticate, authorize(['ADMIN']), authController.provisionHr);
+router.get('/users/hr', authenticate, authorize(['ADMIN']), authController.getHrUsers);
 
 module.exports = router;

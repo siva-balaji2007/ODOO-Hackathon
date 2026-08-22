@@ -1,0 +1,409 @@
+[
+  {
+    "service": "auth-service",
+    "method": "POST",
+    "path": "/api/auth/register",
+    "auth": false,
+    "roles": [
+      "PUBLIC"
+    ]
+  },
+  {
+    "service": "auth-service",
+    "method": "POST",
+    "path": "/api/auth/login",
+    "auth": false,
+    "roles": [
+      "PUBLIC"
+    ]
+  },
+  {
+    "service": "auth-service",
+    "method": "GET",
+    "path": "/api/auth/me",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "auth-service",
+    "method": "POST",
+    "path": "/api/auth/logout",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "auth-service",
+    "method": "POST",
+    "path": "/api/auth/provision-hr",
+    "auth": true,
+    "roles": [
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "auth-service",
+    "method": "GET",
+    "path": "/api/auth/users/hr",
+    "auth": true,
+    "roles": [
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "auth-service",
+    "method": "GET",
+    "path": "/health",
+    "auth": false,
+    "roles": [
+      "PUBLIC"
+    ]
+  },
+  {
+    "service": "employee-service",
+    "method": "GET",
+    "path": "/api/employees",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "employee-service",
+    "method": "POST",
+    "path": "/api/employees",
+    "auth": true,
+    "roles": [
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "employee-service",
+    "method": "GET",
+    "path": "/api/employees/{id}",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "employee-service",
+    "method": "PUT",
+    "path": "/api/employees/{id}",
+    "auth": true,
+    "roles": [
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "employee-service",
+    "method": "DELETE",
+    "path": "/api/employees/{id}",
+    "auth": true,
+    "roles": [
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "employee-service",
+    "method": "GET",
+    "path": "/api/employees/summary",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "attendance-service",
+    "method": "POST",
+    "path": "/api/attendance/check-in",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "attendance-service",
+    "method": "POST",
+    "path": "/api/attendance/check-out",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "attendance-service",
+    "method": "GET",
+    "path": "/api/attendance/today",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "attendance-service",
+    "method": "GET",
+    "path": "/api/attendance/employee/{empId}",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "attendance-service",
+    "method": "GET",
+    "path": "/api/attendance/anomalies",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "leave-service",
+    "method": "POST",
+    "path": "/api/leaves",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "leave-service",
+    "method": "GET",
+    "path": "/api/leaves/me",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "leave-service",
+    "method": "GET",
+    "path": "/api/leaves/balance",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "leave-service",
+    "method": "GET",
+    "path": "/api/leaves",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "leave-service",
+    "method": "PUT",
+    "path": "/api/leaves/{id}/approve",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "leave-service",
+    "method": "PUT",
+    "path": "/api/leaves/{id}/reject",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "leave-service",
+    "method": "GET",
+    "path": "/api/leaves/availability-impact",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "payroll-service",
+    "method": "GET",
+    "path": "/api/payroll/me",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "payroll-service",
+    "method": "GET",
+    "path": "/api/payroll/summary",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "payroll-service",
+    "method": "GET",
+    "path": "/api/payroll/flags",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "payroll-service",
+    "method": "PUT",
+    "path": "/api/payroll/employee/{empId}",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "payroll-service",
+    "method": "PUT",
+    "path": "/api/payroll/{id}/approve",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "payroll-service",
+    "method": "PUT",
+    "path": "/api/payroll/{id}/reject",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "payroll-service",
+    "method": "GET",
+    "path": "/api/payroll/employee/{empId}/history",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "notification-service",
+    "method": "GET",
+    "path": "/api/notifications",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "notification-service",
+    "method": "GET",
+    "path": "/api/notifications/unread",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "notification-service",
+    "method": "PUT",
+    "path": "/api/notifications/{id}/read",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "notification-service",
+    "method": "PUT",
+    "path": "/api/notifications/read-all",
+    "auth": true,
+    "roles": [
+      "EMPLOYEE",
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "notification-service",
+    "method": "POST",
+    "path": "/api/notifications/internal/dispatch",
+    "auth": false,
+    "roles": [
+      "INTERNAL"
+    ]
+  },
+  {
+    "service": "intelligence-service",
+    "method": "GET",
+    "path": "/api/intelligence/insights",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "intelligence-service",
+    "method": "GET",
+    "path": "/api/intelligence/metrics",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  },
+  {
+    "service": "intelligence-service",
+    "method": "POST",
+    "path": "/api/intelligence/insights/{id}/resolve",
+    "auth": true,
+    "roles": [
+      "HR",
+      "ADMIN"
+    ]
+  }
+]

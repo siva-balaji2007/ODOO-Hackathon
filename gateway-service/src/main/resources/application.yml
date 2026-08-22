@@ -9,14 +9,17 @@ endpoints:
   health:
     sensitive: false
 
-# spring : 
-#    security:
-#      user:
-#       name: user
-#       password: user
+management:
+  security:
+    enabled: false
+
+security:
+  basic:
+    enabled: false
 
 zuul:
   prefix: /api
+  sensitiveHeaders:
   routes:
     auth:
       path: /auth/**
@@ -35,38 +38,68 @@ zuul:
       serviceId: intelligence-service
     payroll:
       path: /contrats/**
-      serviceId: contract-service
-    position:
-      path: /positions/**
-      serviceId: position-service
-    recruitement:
-      path: /recruitements/**
-      serviceId: recruitement-service
-    conges:
-      path: /conges/**
-      serviceId: conge-service
-    account:
-      path: /accounts/**
-      serviceId: account-service
-    customer:
-      path: /customers/**
-      serviceId: customer-service
+      serviceId: payroll-service
     payroll-service:
       path: /payroll/**
       serviceId: payroll-service
     notifications:
       path: /notifications/**
       serviceId: notification-service
+    recruitement:
+      path: /recruitements/**
+      serviceId: recruitement-service
+    customer:
+      path: /customers/**
+      serviceId: customer-service
+
+hystrix:
+  command:
+    default:
+      execution:
+        isolation:
+          thread:
+            timeoutInMilliseconds: 20000
 
 ribbon:
   eureka:
-    enabled: true
+    enabled: false
+  ReadTimeout: 20000
+  ConnectTimeout: 10000
+
+auth-service:
+  ribbon:
+    listOfServers: http://auth-service:3000
+
+employee-service:
+  ribbon:
+    listOfServers: http://employee-service:8082
+
+attendance-service:
+  ribbon:
+    listOfServers: http://attendance-service:8081
+
+leave-service:
+  ribbon:
+    listOfServers: http://leave-service:8083
+
+payroll-service:
+  ribbon:
+    listOfServers: http://payroll-service:8084
+
+notification-service:
+  ribbon:
+    listOfServers: http://notification-service:8085
+
+intelligence-service:
+  ribbon:
+    listOfServers: http://intelligence-service:8087
 
 eureka:
   client:
     serviceUrl:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: http://discovery:8761/eureka/
     registerWithEureka: false
+    fetchRegistry: false
 
 server:
   port: 8765
