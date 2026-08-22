@@ -30,6 +30,7 @@
         <module>contrat-service</module>
         <module>conge-service</module> 
         <module>attendance-service</module>
+        <module>leave-service</module>
     </modules>
 
     <dependencies>

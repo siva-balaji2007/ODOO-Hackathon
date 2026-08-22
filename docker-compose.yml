@@ -72,6 +72,19 @@ services:
     links:
       - discovery
 
+  leave-service:
+    image: hrms/leave-service
+    container_name: leave-service
+    build:
+      context: ./leave-service
+      dockerfile: Dockerfile
+    ports:
+      - "8888:8086"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+    links:
+      - discovery
+
   position-service:
     image: hrms/position-service
     container_name: position-service
