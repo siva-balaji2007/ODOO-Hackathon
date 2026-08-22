@@ -59,6 +59,19 @@ services:
     links:
       - discovery
 
+  notification-service:
+    image: hrms/notification-service
+    container_name: notification-service
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    ports:
+      - "8085:8085"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+    links:
+      - discovery
+
   position-service:
     image: hrms/position-service
     container_name: position-service
