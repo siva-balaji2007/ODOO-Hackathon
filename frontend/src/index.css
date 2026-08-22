@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+:root {
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --surface-alt: #F2F0E7;
+  --ink: #1B2420;
+  --ink-soft: #66716A;
+  --ink-faint: #9AA39C;
+  --border: #E4E1D3;
+  --primary: #24503F;
+  --primary-ink: #143024;
+  --primary-soft: #DFEAE3;
+  --gold: #E7A93B;
+  --indigo: #4C5FA8;
+  --danger: #BE5238;
+  --danger-soft: #F6E0D7;
+  --success: #3E8368;
+  --success-soft: #DEEEE4;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #FAFAF7;
+  color: #1B2420;
+  margin: 0;
+  padding: 0;
+}
+
+.font-mono {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.df-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.df-scrollbar::-webkit-scrollbar-thumb {
+  background: #E4E1D3;
+  border-radius: 10px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
