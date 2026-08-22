@@ -1,0 +1,256 @@
+version: '3.5'
+
+services:
+  discovery:
+    image: hrms/discovery-service
+    container_name: discovery-service
+    build:
+      context: ./discovery-service
+      dockerfile: Dockerfile
+    ports:
+      - "8761:8761"
+
+  zipkin-service:
+    image: hrms/zipkin-service
+    container_name: zipkin-service
+    build:
+      context: ./zipkin-service
+      dockerfile: Dockerfile
+    ports:
+      - "9411:9411"
+
+  gateway:
+    image: hrms/gateway-service
+    container_name: gateway-service
+    build:
+      context: ./gateway-service
+      dockerfile: Dockerfile
+    ports:
+      - "8765:8765"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+    depends_on:
+      - discovery
+      - zipkin-service
+
+  employee-service:
+    image: hrms/employee-service
+    container_name: employee-service
+    build:
+      context: ./employee-service
+      dockerfile: Dockerfile
+    ports:
+      - "1111:8082"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+    depends_on:
+      - discovery
+
+  attendance-service:
+    image: hrms/attendance-service
+    container_name: attendance-service
+    build:
+      context: ./attendance-service
+      dockerfile: Dockerfile
+    ports:
+      - "7777:8083"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+      NOTIFICATION_SERVICE_URL: http://notification-service:8085
+      NOTIFICATION_INTERNAL_API_KEY: dayflow-internal-notify-key
+    depends_on:
+      - discovery
+      - notification-service
+
+  leave-service:
+    image: hrms/leave-service
+    container_name: leave-service
+    build:
+      context: ./leave-service
+      dockerfile: Dockerfile
+    ports:
+      - "8888:8086"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+      NOTIFICATION_SERVICE_URL: http://notification-service:8085
+      NOTIFICATION_INTERNAL_API_KEY: dayflow-internal-notify-key
+    depends_on:
+      - discovery
+      - notification-service
+
+  payroll-service:
+    image: hrms/payroll-service
+    container_name: payroll-service
+    build:
+      context: ./payroll-service
+      dockerfile: Dockerfile
+    ports:
+      - "8084:8084"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+      SERVICES_EMPLOYEE_URL: http://employee-service:8082
+      SERVICES_NOTIFICATION_URL: http://notification-service:8085
+    depends_on:
+      - discovery
+      - notification-service
+
+  notification-service:
+    image: hrms/notification-service
+    container_name: notification-service
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    ports:
+      - "8085:8085"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+      JWT_SECRET: NOTESAPI
+      NOTIFICATION_INTERNAL_API_KEY: dayflow-internal-notify-key
+    depends_on:
+      - discovery
+
+  position-service:
+    image: hrms/position-service
+    container_name: position-service
+    build:
+      context: ./position-service
+      dockerfile: Dockerfile
+    ports:
+      - "3333:8080"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+    depends_on:
+      - discovery
+
+  recruitement-service:
+    image: hrms/recruitement-service
+    container_name: recruitement-service
+    build:
+      context: ./recruitement-service
+      dockerfile: Dockerfile
+    ports:
+      - "4444:8080"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+    depends_on:
+      - discovery
+
+  account-service:
+    image: hrms/account-service
+    container_name: account-service
+    build:
+      context: ./account-service
+      dockerfile: Dockerfile
+    ports:
+      - "8541:8541"
+    environment:
+      PORT: 8541
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+    depends_on:
+      - discovery
+
+  customer-service:
+    image: hrms/customer-service
+    container_name: customer-service
+    build:
+      context: ./customer-service
+      dockerfile: Dockerfile
+    ports:
+      - "8542:8542"
+    environment:
+      PORT: 8542
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+    depends_on:
+      - discovery
+
+  conge-service:
+    image: hrms/conge-service
+    container_name: conge-service
+    build:
+      context: ./conge-service
+      dockerfile: Dockerfile
+    ports:
+      - "5555:8089"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+    depends_on:
+      - discovery
+
+  contrat-service:
+    image: hrms/contrat-service
+    container_name: contrat-service
+    build:
+      context: ./contrat-service
+      dockerfile: Dockerfile
+    ports:
+      - "2222:2222"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+    depends_on:
+      - discovery
+
+  mongo:
+    image: mongo:5-focal
+    container_name: mongo-db
+    hostname: mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: rootpassword
+    volumes:
+      - mongodb_data_container:/data/db
+
+  auth-service:
+    image: hrms/auth-service
+    container_name: auth-service
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    hostname: auth
+    ports:
+      - "6666:3000"
+    environment:
+      MONGODB_URL: mongodb://root:rootpassword@mongo:27017/auth?authSource=admin
+      EUREKA_HOST: discovery
+      EUREKA_PORT: 8761
+      EUREKA_APP_NAME: auth-service
+      JWT_SECRET: DAYFLOW_SECURE_JWT_SECRET_KEY_2026
+      JWT_EXPIRATION: 24h
+      REFRESH_TOKEN_SECRET: DAYFLOW_SECURE_REFRESH_SECRET_KEY_2026
+      REFRESH_TOKEN_EXPIRATION: 7d
+    depends_on:
+      - mongo
+      - discovery
+
+  frontend:
+    image: node:18-alpine
+    container_name: frontend-ui
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    depends_on:
+      - gateway
+
+  client-side:
+    image: node:18-alpine
+    container_name: client-side-ui
+    working_dir: /app
+    command: sh -c "npm install && npm start -- --host 0.0.0.0 --port 4200"
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./client-side:/app
+      - client_side_node_modules:/app/node_modules
+    depends_on:
+      - gateway
+
+volumes:
+  mongodb_data_container:
+  frontend_node_modules:
+  client_side_node_modules:

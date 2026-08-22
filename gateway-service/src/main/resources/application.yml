@@ -1,0 +1,77 @@
+info:
+  component: Edge Server
+
+endpoints:
+  restart:
+    enabled: true
+  shutdown:
+    enabled: true
+  health:
+    sensitive: false
+
+# spring : 
+#    security:
+#      user:
+#       name: user
+#       password: user
+
+zuul:
+  prefix: /api
+  routes:
+    auth:
+      path: /auth/**
+      serviceId: auth-service
+    employee:
+      path: /employees/**
+      serviceId: employee-service
+    attendance:
+      path: /attendance/**
+      serviceId: attendance-service
+    leaves:
+      path: /leaves/**
+      serviceId: leave-service
+    intelligence:
+      path: /intelligence/**
+      serviceId: intelligence-service
+    payroll:
+      path: /contrats/**
+      serviceId: contract-service
+    position:
+      path: /positions/**
+      serviceId: position-service
+    recruitement:
+      path: /recruitements/**
+      serviceId: recruitement-service
+    conges:
+      path: /conges/**
+      serviceId: conge-service
+    account:
+      path: /accounts/**
+      serviceId: account-service
+    customer:
+      path: /customers/**
+      serviceId: customer-service
+    payroll-service:
+      path: /payroll/**
+      serviceId: payroll-service
+    notifications:
+      path: /notifications/**
+      serviceId: notification-service
+
+ribbon:
+  eureka:
+    enabled: true
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+    registerWithEureka: false
+
+server:
+  port: 8765
+
+logging:
+  level:
+    ROOT: INFO
+    org.springframework.web: DEBUG

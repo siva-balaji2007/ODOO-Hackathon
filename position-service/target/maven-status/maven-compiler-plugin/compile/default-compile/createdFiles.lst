@@ -1,0 +1,14 @@
+pl\piomin\microservices\position\exceptions\CustomerNotFoundException.class
+pl\piomin\microservices\recruitement\api\DepartmentApi.class
+pl\piomin\microservices\position\service\PositionService.class
+pl\piomin\microservices\position\intercomm\AccountClient.class
+pl\piomin\microservices\position\service\DepartmentService.class
+pl\piomin\microservices\position\config\CustomerConfiguration.class
+pl\piomin\microservices\position\model\Department.class
+pl\piomin\microservices\recruitement\api\PositionApi.class
+pl\piomin\microservices\position\repository\DepartmentRepository.class
+pl\piomin\microservices\position\service\DepartmentServiceImpl.class
+pl\piomin\microservices\position\repository\PositionRepository.class
+pl\piomin\microservices\position\service\PositionServiceImpl.class
+pl\piomin\microservices\position\model\Position.class
+pl\piomin\microservices\position\PositionServiceApplication.class
