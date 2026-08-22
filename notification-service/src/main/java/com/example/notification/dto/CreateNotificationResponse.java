@@ -1,11 +1,19 @@
 package com.example.notification.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-
-@Getter
-@AllArgsConstructor
 public class CreateNotificationResponse {
     private boolean success;
-    private String notificationId;
+    private String id;
+
+    public CreateNotificationResponse() {}
+
+    public CreateNotificationResponse(boolean success, String id) {
+        this.success = success;
+        this.id = id;
+    }
+
+    public boolean isSuccess() { return success; }
+    public void setSuccess(boolean success) { this.success = success; }
+
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 }

@@ -48,6 +48,9 @@ zuul:
     customer:
       path: /customers/**
       serviceId: customer-service
+    payroll-service:
+      path: /payroll/**
+      serviceId: payroll-service
 
 ribbon:
   eureka:

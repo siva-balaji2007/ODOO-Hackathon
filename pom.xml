@@ -31,6 +31,8 @@
         <module>conge-service</module> 
         <module>attendance-service</module>
         <module>leave-service</module>
+        <module>notification-service</module> 
+        <module>payroll-service</module> 
     </modules>
 
     <dependencies>
