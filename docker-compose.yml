@@ -149,6 +149,11 @@ services:
       MONGODB_URL: mongodb://root:rootpassword@mongo:27017/auth?authSource=admin
       EUREKA_HOST: discovery
       EUREKA_PORT: 8761
+      EUREKA_APP_NAME: auth-service
+      JWT_SECRET: DAYFLOW_SECURE_JWT_SECRET_KEY_2026
+      JWT_EXPIRATION: 24h
+      REFRESH_TOKEN_SECRET: DAYFLOW_SECURE_REFRESH_SECRET_KEY_2026
+      REFRESH_TOKEN_EXPIRATION: 7d
     depends_on:
       - "mongo"
 

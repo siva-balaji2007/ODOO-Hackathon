@@ -18,6 +18,9 @@ endpoints:
 zuul:
   prefix: /api
   routes:
+    auth:
+      path: /auth/**
+      serviceId: auth-service
     employee:
       path: /employees/**
       serviceId: employee-service
