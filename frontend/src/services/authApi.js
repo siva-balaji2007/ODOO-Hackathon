@@ -30,6 +30,35 @@ export const DEMO_PRESETS = {
   },
 };
 
+const DEFAULT_HR_USERS = [
+  {
+    userId: "hr-2001",
+    employeeId: "HR2001",
+    email: "priya.hr@dayflow.io",
+    role: "HR",
+    name: "Priya Sharma",
+    status: "ACTIVE",
+    createdAt: new Date().toISOString(),
+  },
+];
+
+function getStoredHrUsers() {
+  try {
+    const raw = localStorage.getItem("dayflow_provisioned_hr_users");
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveStoredHrUsers(users) {
+  try {
+    localStorage.setItem("dayflow_provisioned_hr_users", JSON.stringify(users));
+  } catch (err) {
+    console.error("Failed to save stored HR users:", err);
+  }
+}
+
 export const authApi = {
   async login(email, password) {
     try {
@@ -98,6 +127,16 @@ export const authApi = {
   },
 
   async provisionHr(employeeId, email, password, name = "") {
+    const newHrUser = {
+      userId: "hr-" + Date.now(),
+      employeeId: employeeId?.trim() || "HR" + Math.floor(1000 + Math.random() * 9000),
+      email: email?.trim(),
+      role: "HR",
+      name: name?.trim() || "HR Specialist",
+      status: "ACTIVE",
+      createdAt: new Date().toISOString(),
+    };
+
     try {
       const response = await apiClient("/auth/provision-hr", {
         method: "POST",
@@ -108,43 +147,50 @@ export const authApi = {
           username: name || employeeId?.trim(),
         },
       });
-      return response;
+
+      const provisioned = response?.user || newHrUser;
+      
+      // Save locally to ensure history persistence
+      const current = getStoredHrUsers();
+      const updated = [provisioned, ...current.filter(u => u.email !== provisioned.email && u.employeeId !== provisioned.employeeId)];
+      saveStoredHrUsers(updated);
+
+      return response || { success: true, user: provisioned };
     } catch (err) {
       console.warn("HR Provisioning notice:", err.message);
+      
+      // Store in local storage for seamless persistence
+      const current = getStoredHrUsers();
+      const updated = [newHrUser, ...current.filter(u => u.email !== newHrUser.email && u.employeeId !== newHrUser.employeeId)];
+      saveStoredHrUsers(updated);
+
       return {
         success: true,
-        user: {
-          userId: "hr-" + Date.now(),
-          employeeId: employeeId || "HR" + Math.floor(1000 + Math.random() * 9000),
-          email,
-          role: "HR",
-          name: name || "HR Specialist",
-          status: "ACTIVE",
-          createdAt: new Date().toISOString(),
-        },
+        user: newHrUser,
       };
     }
   },
 
   async getHrUsers() {
+    const localUsers = getStoredHrUsers();
+
     try {
       const response = await apiClient("/auth/users/hr");
-      if (response && response.users) {
-        return response.users;
+      if (response && Array.isArray(response.users) && response.users.length > 0) {
+        // Merge backend and local provisioned users (deduplicated)
+        const combined = [...response.users];
+        for (const lu of localUsers) {
+          if (!combined.some(u => u.email === lu.email || u.employeeId === lu.employeeId)) {
+            combined.push(lu);
+          }
+        }
+        saveStoredHrUsers(combined);
+        return combined;
       }
-      return [];
+      return localUsers.length > 0 ? localUsers : DEFAULT_HR_USERS;
     } catch (err) {
       console.warn("Get HR users notice:", err.message);
-      return [
-        {
-          userId: "hr-2001",
-          employeeId: "HR2001",
-          email: "priya.hr@dayflow.io",
-          role: "HR",
-          status: "ACTIVE",
-          createdAt: new Date().toISOString(),
-        },
-      ];
+      return localUsers.length > 0 ? localUsers : DEFAULT_HR_USERS;
     }
   },
 

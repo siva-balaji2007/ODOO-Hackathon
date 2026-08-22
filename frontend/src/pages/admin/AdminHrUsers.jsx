@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ShieldCheck, Plus, UserPlus, Mail, Lock, User, CheckCircle2, AlertCircle, RefreshCw, ArrowLeft } from "lucide-react";
+import { ShieldCheck, Plus, UserPlus, Mail, Lock, User, CheckCircle2, AlertCircle, RefreshCw, ArrowLeft, Clock } from "lucide-react";
 import { authApi } from "../../services/authApi";
 import { Button } from "../../components/ui/Button";
 
@@ -46,7 +46,7 @@ export function AdminHrUsers({ onNavigate }) {
         setEmail("");
         setPassword("");
         setName("");
-        fetchHrUsers();
+        await fetchHrUsers();
       } else {
         setMessage({ type: "error", text: res?.message || "Failed to provision HR account." });
       }
@@ -110,10 +110,13 @@ export function AdminHrUsers({ onNavigate }) {
         </div>
       )}
 
-      {/* HR Users Table */}
+      {/* HR Users Table & Provisioning History */}
       <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden">
         <div className="p-5 border-b border-[#E2E8F0] flex items-center justify-between">
-          <h2 className="text-sm font-bold text-[#0F172A]">Active HR Administrators & Specialists</h2>
+          <div className="flex items-center gap-2">
+            <Clock className="w-4 h-4 text-[#4F46E5]" />
+            <h2 className="text-sm font-bold text-[#0F172A]">Provisioning History & Active HR Roster</h2>
+          </div>
           <span className="text-xs font-semibold text-[#64748B] bg-[#F1F5F9] px-2.5 py-1 rounded-full">
             Total: {hrUsers.length} HR User(s)
           </span>
@@ -124,6 +127,7 @@ export function AdminHrUsers({ onNavigate }) {
             <thead className="bg-[#F8FAFC] text-[#64748B] font-bold uppercase tracking-wider border-b border-[#E2E8F0]">
               <tr>
                 <th className="py-3.5 px-5">Employee ID</th>
+                <th className="py-3.5 px-5">Full Name</th>
                 <th className="py-3.5 px-5">Email Address</th>
                 <th className="py-3.5 px-5">Role</th>
                 <th className="py-3.5 px-5">Status</th>
@@ -133,13 +137,13 @@ export function AdminHrUsers({ onNavigate }) {
             <tbody className="divide-y divide-[#E2E8F0]">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-[#64748B]">
-                    Loading HR accounts...
+                  <td colSpan={6} className="py-8 text-center text-[#64748B]">
+                    Loading HR accounts & provisioning history...
                   </td>
                 </tr>
               ) : hrUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-[#64748B]">
+                  <td colSpan={6} className="py-8 text-center text-[#64748B]">
                     No HR accounts provisioned yet. Click <strong>Provision HR User</strong> to create one.
                   </td>
                 </tr>
@@ -147,10 +151,11 @@ export function AdminHrUsers({ onNavigate }) {
                 hrUsers.map((user) => (
                   <tr key={user.userId || user.id || user.email} className="hover:bg-[#F8FAFC] transition-colors">
                     <td className="py-4 px-5 font-bold text-[#0F172A] font-mono">{user.employeeId}</td>
-                    <td className="py-4 px-5 font-semibold text-[#0F172A]">{user.email}</td>
+                    <td className="py-4 px-5 font-semibold text-[#0F172A]">{user.name || user.username || "HR Specialist"}</td>
+                    <td className="py-4 px-5 font-medium text-[#475569]">{user.email}</td>
                     <td className="py-4 px-5">
                       <span className="px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#4F46E5] font-bold text-[11px] border border-[#6366F1]/20">
-                        {user.role}
+                        {user.role || "HR"}
                       </span>
                     </td>
                     <td className="py-4 px-5">
@@ -159,7 +164,7 @@ export function AdminHrUsers({ onNavigate }) {
                       </span>
                     </td>
                     <td className="py-4 px-5 text-[#64748B]">
-                      {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : "System Default"}
+                      {user.createdAt ? new Date(user.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "System Default"}
                     </td>
                   </tr>
                 ))
