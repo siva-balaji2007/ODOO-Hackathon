@@ -33,6 +33,7 @@
         <module>leave-service</module>
         <module>notification-service</module> 
         <module>payroll-service</module> 
+        <module>intelligence-service</module>
     </modules>
 
     <dependencies>

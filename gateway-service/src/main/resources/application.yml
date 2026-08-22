@@ -30,6 +30,9 @@ zuul:
     leaves:
       path: /leaves/**
       serviceId: leave-service
+    intelligence:
+      path: /intelligence/**
+      serviceId: intelligence-service
     payroll:
       path: /contrats/**
       serviceId: contract-service

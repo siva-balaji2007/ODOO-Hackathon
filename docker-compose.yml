@@ -85,6 +85,19 @@ services:
     links:
       - discovery
 
+  intelligence-service:
+    image: hrms/intelligence-service
+    container_name: intelligence-service
+    build:
+      context: ./intelligence-service
+      dockerfile: Dockerfile
+    ports:
+      - "9999:8087"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery:8761/eureka
+    links:
+      - discovery
+
   position-service:
     image: hrms/position-service
     container_name: position-service
