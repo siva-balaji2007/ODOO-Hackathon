@@ -1,18 +1,24 @@
 package tn.esprit.service;
 
 import java.util.List;
-
-import tn.esprit.entities.Employee;
+import tn.esprit.dto.*;
+import tn.esprit.security.UserPrincipal;
 
 public interface EmployeeService {
 
-	public void addEmployee(Employee employee);
+    EmployeeResponse createEmployee(EmployeeCreateRequest request, UserPrincipal currentUser);
 
-	public List<Employee> findAllEmployee(String filter,int page,int limit);
+    EmployeeResponse getEmployeeById(Long id, UserPrincipal currentUser);
 
-	public List<Employee> deleteEmployee(Long id);
+    EmployeeResponse getEmployeeByEmployeeId(String employeeId, UserPrincipal currentUser);
 
-	public Employee findEmployee(Long id);
+    EmployeeResponse updateEmployee(Long id, EmployeeUpdateRequest request, UserPrincipal currentUser);
 
-	public void updateEmployee(Employee employee);
+    EmployeeResponse updatePersonalProfile(Long id, PersonalProfileUpdateRequest request, UserPrincipal currentUser);
+
+    List<EmployeeResponse> searchEmployees(String department, String status, String search, UserPrincipal currentUser);
+
+    EmployeeSummaryResponse getEmployeeSummary(String employeeId);
+
+    void deleteEmployee(Long id, UserPrincipal currentUser);
 }
