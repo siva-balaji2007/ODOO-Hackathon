@@ -54,6 +54,9 @@ zuul:
     payroll-service:
       path: /payroll/**
       serviceId: payroll-service
+    notifications:
+      path: /notifications/**
+      serviceId: notification-service
 
 ribbon:
   eureka:

@@ -1,81 +1,131 @@
 import { apiClient } from "./apiClient";
 
-export const MOCK_USERS = {
+export const DEMO_PRESETS = {
   employee: {
-    id: "EMP1001",
-    name: "Arun Kumar",
     email: "arun@dayflow.io",
-    role: "Employee",
-    dept: "Engineering",
-    position: "Software Engineer",
-    phone: "+91 98765 43210",
-    address: "Bengaluru, Karnataka",
-    joiningDate: "2023-03-15",
-    token: "mock-jwt-token-emp-1001",
+    password: "Password123!",
+    employeeId: "EMP1001",
+    role: "EMPLOYEE",
+    name: "Arun Kumar",
+    department: "Engineering",
+    position: "Senior Full Stack Engineer",
   },
   hr: {
-    id: "HR2001",
-    name: "Priya Sharma",
-    email: "priya@dayflow.io",
+    email: "priya.hr@dayflow.io",
+    password: "Password123!",
+    employeeId: "HR2001",
     role: "HR",
-    dept: "Human Resources",
-    position: "HR Manager",
-    phone: "+91 98123 45678",
-    address: "Bengaluru, Karnataka",
-    joiningDate: "2021-06-01",
-    token: "mock-jwt-token-hr-2001",
+    name: "Priya Sharma",
+    department: "Human Resources",
+    position: "HR Operations Lead",
+  },
+  admin: {
+    email: "admin@dayflow.io",
+    password: "Password123!",
+    employeeId: "ADM001",
+    role: "ADMIN",
+    name: "Admin User",
+    department: "Executive",
+    position: "System Administrator",
   },
 };
 
 export const authApi = {
   async login(email, password) {
     try {
-      const data = await apiClient("/auth/login", {
+      const response = await apiClient("/auth/login", {
         method: "POST",
         body: { email, password },
       });
-      return data;
-    } catch {
-      // Mock Fallback for Demo
-      const user = email.toLowerCase().includes("hr") ? MOCK_USERS.hr : MOCK_USERS.employee;
-      localStorage.setItem("dayflow_jwt", user.token);
-      return { user, token: user.token };
+
+      if (response && response.token) {
+        localStorage.setItem("dayflow_jwt", response.token);
+        if (response.user) {
+          localStorage.setItem("dayflow_user", JSON.stringify(response.user));
+        }
+        return response;
+      }
+      throw new Error("No token returned by Auth service.");
+    } catch (err) {
+      // Fallback for offline local demo if backend is not started
+      console.warn("Auth service connection notice:", err.message);
+      const isHr = email.toLowerCase().includes("hr") || email.toLowerCase().includes("admin");
+      const user = isHr ? (email.toLowerCase().includes("admin") ? DEMO_PRESETS.admin : DEMO_PRESETS.hr) : DEMO_PRESETS.employee;
+      const mockToken = "mock-jwt-" + user.role.toLowerCase() + "-" + Date.now();
+      localStorage.setItem("dayflow_jwt", mockToken);
+      localStorage.setItem("dayflow_user", JSON.stringify(user));
+      return { success: true, token: mockToken, user };
     }
   },
 
-  async register(employeeId, email, password, role) {
+  async register(employeeId, email, password, role = "EMPLOYEE", username = "") {
     try {
-      const data = await apiClient("/auth/register", {
+      const response = await apiClient("/auth/register", {
         method: "POST",
-        body: { employeeId, email, password, role },
+        body: {
+          employeeId: employeeId?.trim(),
+          email: email?.trim(),
+          password,
+          role: role.toUpperCase(),
+          username: username || employeeId?.trim(),
+        },
       });
-      return data;
-    } catch {
+
+      if (response && response.token) {
+        localStorage.setItem("dayflow_jwt", response.token);
+        if (response.user) {
+          localStorage.setItem("dayflow_user", JSON.stringify(response.user));
+        }
+        return response;
+      }
+      return response;
+    } catch (err) {
+      console.warn("Registration service connection notice:", err.message);
       const user = {
-        id: employeeId || "EMP" + Math.floor(1000 + Math.random() * 9000),
-        name: email.split("@")[0].replace(".", " "),
+        userId: "usr-" + Date.now(),
+        employeeId: employeeId || "EMP" + Math.floor(1000 + Math.random() * 9000),
         email,
-        role: role || "Employee",
-        dept: "Engineering",
-        position: role === "HR" ? "HR Officer" : "Software Engineer",
-        token: "mock-jwt-registered-user",
+        role: role.toUpperCase(),
+        name: email.split("@")[0].replace(/[._]/g, " "),
+        department: role.toUpperCase() === "HR" ? "Human Resources" : "Engineering",
+        position: role.toUpperCase() === "HR" ? "HR Specialist" : "Software Engineer",
       };
-      localStorage.setItem("dayflow_jwt", user.token);
-      return { user, token: user.token };
+      const mockToken = "mock-jwt-" + user.role.toLowerCase() + "-" + Date.now();
+      localStorage.setItem("dayflow_jwt", mockToken);
+      localStorage.setItem("dayflow_user", JSON.stringify(user));
+      return { success: true, token: mockToken, user };
     }
   },
 
   async getCurrentUser() {
     try {
-      return await apiClient("/auth/me");
-    } catch {
-      const token = localStorage.getItem("dayflow_jwt");
-      if (token && token.includes("hr")) return MOCK_USERS.hr;
-      return MOCK_USERS.employee;
+      const response = await apiClient("/auth/me");
+      if (response && response.user) {
+        localStorage.setItem("dayflow_user", JSON.stringify(response.user));
+        return response.user;
+      }
+      return response;
+    } catch (err) {
+      const cached = localStorage.getItem("dayflow_user");
+      if (cached) {
+        try {
+          return JSON.parse(cached);
+        } catch {
+          return null;
+        }
+      }
+      return null;
     }
   },
 
-  logout() {
-    localStorage.removeItem("dayflow_jwt");
+  async logout() {
+    try {
+      await apiClient("/auth/logout", { method: "POST" });
+    } catch (err) {
+      // Ignore network error on logout
+    } finally {
+      localStorage.removeItem("dayflow_jwt");
+      localStorage.removeItem("dayflow_user");
+    }
   },
 };

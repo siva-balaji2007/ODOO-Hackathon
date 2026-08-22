@@ -1,29 +1,48 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { authApi, MOCK_USERS } from "../services/authApi";
+import { authApi, DEMO_PRESETS } from "../services/authApi";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(MOCK_USERS.employee);
-  const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function loadUser() {
+    async function initializeAuth() {
+      const token = localStorage.getItem("dayflow_jwt");
+      const cachedUser = localStorage.getItem("dayflow_user");
+      
+      if (token && cachedUser) {
+        try {
+          setUser(JSON.parse(cachedUser));
+        } catch {
+          setUser(null);
+        }
+      }
+
       try {
-        const current = await authApi.getCurrentUser();
-        if (current) setUser(current);
-      } catch (e) {
-        console.error("Failed loading auth user", e);
+        if (token) {
+          const freshUser = await authApi.getCurrentUser();
+          if (freshUser) {
+            setUser(freshUser);
+          }
+        }
+      } catch (err) {
+        console.warn("Auth initialization notice:", err.message);
+      } finally {
+        setLoading(false);
       }
     }
-    loadUser();
+    initializeAuth();
   }, []);
 
   const login = async (email, password) => {
     setLoading(true);
     try {
       const res = await authApi.login(email, password);
-      setUser(res.user);
+      if (res && res.user) {
+        setUser(res.user);
+      }
       return res;
     } finally {
       setLoading(false);
@@ -34,37 +53,48 @@ export function AuthProvider({ children }) {
     setLoading(true);
     try {
       const res = await authApi.register(employeeId, email, password, role);
-      setUser(res.user);
+      if (res && res.user) {
+        setUser(res.user);
+      }
       return res;
     } finally {
       setLoading(false);
     }
   };
 
-  const logout = () => {
-    authApi.logout();
+  const logout = async () => {
+    await authApi.logout();
     setUser(null);
   };
 
-  const switchRole = (roleName) => {
-    if (roleName === "HR") {
-      setUser(MOCK_USERS.hr);
-    } else {
-      setUser(MOCK_USERS.employee);
+  const switchRolePreset = (presetKey) => {
+    const preset = DEMO_PRESETS[presetKey.toLowerCase()];
+    if (preset) {
+      setUser(preset);
+      localStorage.setItem("dayflow_user", JSON.stringify(preset));
+      localStorage.setItem("dayflow_jwt", "demo-token-" + preset.role.toLowerCase());
     }
   };
+
+  const roleUpper = (user?.role || "").toUpperCase();
+  const isHr = roleUpper === "HR" || roleUpper === "ADMIN";
+  const isAdmin = roleUpper === "ADMIN";
+  const isEmployee = !isHr;
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        role: user?.role || "Employee",
+        role: roleUpper || "EMPLOYEE",
+        isHr,
+        isAdmin,
+        isEmployee,
         isAuthenticated: !!user,
         loading,
         login,
         register,
         logout,
-        switchRole,
+        switchRolePreset,
       }}
     >
       {children}

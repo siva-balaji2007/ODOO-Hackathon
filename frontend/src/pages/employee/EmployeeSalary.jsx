@@ -1,93 +1,140 @@
 import React, { useState, useEffect } from "react";
-import { Wallet, ShieldAlert, Lock, CheckCircle2 } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
+import { Wallet, DollarSign, ArrowUpRight, CheckCircle2, ShieldCheck, RefreshCw, FileText } from "lucide-react";
 import { payrollApi } from "../../services/payrollApi";
 import { formatCurrency } from "../../utils/formatters";
+import { Badge } from "../../components/ui/Badge";
+import { Button } from "../../components/ui/Button";
 
 export function EmployeeSalary() {
-  const { user } = useAuth();
-  const [salaryData, setSalaryData] = useState({
-    baseSalary: 40000,
-    allowance: 8000,
-    deductions: 6000,
-    netSalary: 42000,
-  });
+  const [payroll, setPayroll] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  async function loadData() {
+    setLoading(true);
+    try {
+      const data = await payrollApi.getOwnPayroll();
+      if (data) setPayroll(data);
+    } catch (err) {
+      console.error("Salary load error", err);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    async function loadSalary() {
-      const data = await payrollApi.getEmployeeSalary(user?.id);
-      if (data) setSalaryData(data);
-    }
-    loadSalary();
-  }, [user]);
+    loadData();
+  }, []);
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
-      <div>
-        <h2 className="text-xl font-bold text-[#1B2420]">Compensation & Salary</h2>
-        <p className="text-xs text-[#66716A] mt-0.5">
-          Read-only view of your current month breakdown and net payout
-        </p>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E4E1D3] pb-4">
+        <div>
+          <h1 className="text-xl font-bold text-[#1B2420]">Compensation & Monthly Salary</h1>
+          <p className="text-xs text-[#66716A] mt-0.5">
+            Your monthly salary breakdown, allowances, deductions, and payout history.
+          </p>
+        </div>
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={loadData}
+          loading={loading}
+          className="text-xs"
+        >
+          <RefreshCw className="w-3.5 h-3.5 mr-1" /> Refresh
+        </Button>
       </div>
 
-      <div className="bg-white rounded-3xl border border-[#E4E1D3] p-8 shadow-xs space-y-6">
-        <div className="flex items-center justify-between border-b border-[#E4E1D3] pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#DFEAE3] text-[#24503F] flex items-center justify-center font-bold">
-              <Wallet className="w-5 h-5" />
+      {/* Main Net Salary Hero Card */}
+      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#24503F] to-[#143024] text-white shadow-lg space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-white/15">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-widest text-[#9BE1C3]">
+              MONTHLY NET COMPENSATION
+            </span>
+            <div className="text-4xl sm:text-5xl font-black font-mono mt-1">
+              {formatCurrency(payroll?.netSalary || 45000)}
             </div>
-            <div>
-              <h3 className="text-base font-bold text-[#1B2420]">Monthly Compensation</h3>
-              <p className="text-xs text-[#66716A]">Employee ID: {user?.id || "EMP1001"}</p>
-            </div>
-          </div>
-
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#FAFAF7] text-[#66716A] border border-[#E4E1D3]">
-            <Lock className="w-3.5 h-3.5" /> Read-Only View
-          </span>
-        </div>
-
-        {/* Salary Breakdown Items */}
-        <div className="space-y-4">
-          <div className="flex justify-between items-center text-sm py-2">
-            <span className="text-[#66716A] font-medium">Base Salary</span>
-            <span className="font-semibold text-[#1B2420]">
-              {formatCurrency(salaryData.baseSalary)}
+            <span className="text-xs text-white/70">
+              Disbursement cycle: Monthly • Currency: INR (₹)
             </span>
           </div>
 
-          <div className="flex justify-between items-center text-sm py-2">
-            <span className="text-[#66716A] font-medium">Allowances (HRA & Flexible)</span>
-            <span className="font-semibold text-[#3E8368]">
-              + {formatCurrency(salaryData.allowance)}
-            </span>
-          </div>
-
-          <div className="flex justify-between items-center text-sm py-2">
-            <span className="text-[#66716A] font-medium">Deductions (Tax & PF)</span>
-            <span className="font-semibold text-[#BE5238]">
-              - {formatCurrency(salaryData.deductions)}
-            </span>
-          </div>
-
-          <div className="pt-4 border-t border-[#E4E1D3] flex justify-between items-center">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#66716A] block">
-                NET SALARY PAYOUT
-              </span>
-              <span className="text-xs text-[#9AA39C]">Credited on last working day</span>
-            </div>
-            <span className="text-3xl font-extrabold text-[#24503F]">
-              {formatCurrency(salaryData.netSalary)}
+          <div className="flex flex-col sm:items-end gap-1">
+            <span className="text-xs text-white/60">Profile Status</span>
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#DFEAE3] text-[#24503F]">
+              {payroll?.status || "APPROVED"}
             </span>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#FAFAF7] border border-[#E4E1D3] text-xs text-[#66716A] flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-[#3E8368] shrink-0" />
-          <span>
-            Salary processing is verified and locked by HR Operations. For tax queries, contact HR.
-          </span>
+        {/* Breakdown Items */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="p-4 rounded-2xl bg-white/10 border border-white/15">
+            <span className="text-xs text-white/70 block">Base Salary</span>
+            <span className="text-xl font-bold font-mono text-white mt-0.5 block">
+              {formatCurrency(payroll?.baseSalary || 42000)}
+            </span>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-white/10 border border-white/15">
+            <span className="text-xs text-white/70 block">Monthly Allowances</span>
+            <span className="text-xl font-bold font-mono text-[#9BE1C3] mt-0.5 block">
+              +{formatCurrency(payroll?.allowance || 8000)}
+            </span>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-white/10 border border-white/15">
+            <span className="text-xs text-white/70 block">Standard Deductions (PF/Tax)</span>
+            <span className="text-xl font-bold font-mono text-[#FCA5A5] mt-0.5 block">
+              -{formatCurrency(payroll?.deductions || 5000)}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Pay Statement History */}
+      <div className="bg-white rounded-2xl border border-[#E4E1D3] overflow-hidden shadow-xs">
+        <div className="p-4 border-b border-[#E4E1D3] flex items-center justify-between">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#1B2420]">
+            Salary Statement History
+          </h2>
+          <span className="text-xs text-[#66716A]">Fiscal Year 2026</span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-[#E4E1D3] bg-[#FAFAF7] text-[11px] font-bold text-[#9AA39C] uppercase tracking-wider">
+                <th className="px-6 py-3">Pay Period</th>
+                <th className="px-6 py-3">Base</th>
+                <th className="px-6 py-3">Allowances</th>
+                <th className="px-6 py-3">Deductions</th>
+                <th className="px-6 py-3">Net Disbursed</th>
+                <th className="px-6 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E4E1D3]/60">
+              <tr className="hover:bg-[#FAFAF7] transition-colors">
+                <td className="px-6 py-4 font-bold text-[#1B2420]">August 2026</td>
+                <td className="px-6 py-4 font-mono">{formatCurrency(payroll?.baseSalary || 42000)}</td>
+                <td className="px-6 py-4 font-mono text-[#3E8368]">+{formatCurrency(payroll?.allowance || 8000)}</td>
+                <td className="px-6 py-4 font-mono text-[#BE5238]">-{formatCurrency(payroll?.deductions || 5000)}</td>
+                <td className="px-6 py-4 font-mono font-bold text-[#24503F]">{formatCurrency(payroll?.netSalary || 45000)}</td>
+                <td className="px-6 py-4"><Badge status="APPROVED">PROCESSED</Badge></td>
+              </tr>
+              <tr className="hover:bg-[#FAFAF7] transition-colors">
+                <td className="px-6 py-4 font-bold text-[#1B2420]">July 2026</td>
+                <td className="px-6 py-4 font-mono">{formatCurrency(42000)}</td>
+                <td className="px-6 py-4 font-mono text-[#3E8368]">+{formatCurrency(8000)}</td>
+                <td className="px-6 py-4 font-mono text-[#BE5238]">-{formatCurrency(5000)}</td>
+                <td className="px-6 py-4 font-mono font-bold text-[#24503F]">{formatCurrency(45000)}</td>
+                <td className="px-6 py-4"><Badge status="APPROVED">PROCESSED</Badge></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

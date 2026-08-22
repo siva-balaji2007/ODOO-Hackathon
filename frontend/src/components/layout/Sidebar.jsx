@@ -12,32 +12,50 @@ import {
   LogOut,
   Sparkles,
   ArrowRightLeft,
+  Settings,
+  Bell,
+  Activity,
+  Layers,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useIntelligence } from "../../context/IntelligenceContext";
+import { useNotification } from "../../context/NotificationContext";
 
 export function Sidebar({ activeNav, setActiveNav, isMobileOpen, setIsMobileOpen }) {
-  const { user, role, switchRole, logout } = useAuth();
-
-  const isHr = role === "HR" || role === "Admin";
+  const { user, role, isHr, isAdmin, switchRolePreset, logout } = useAuth();
+  const { pendingCount } = useIntelligence();
+  const { unreadCount } = useNotification();
 
   const employeeNavItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutGrid },
     { id: "attendance", label: "Attendance", icon: Clock },
     { id: "leave", label: "Leave Requests", icon: CalendarDays },
     { id: "salary", label: "My Salary", icon: Wallet },
+    { id: "notifications", label: "Notifications", icon: Bell, badge: unreadCount > 0 ? unreadCount : null },
     { id: "profile", label: "My Profile", icon: User },
   ];
 
   const hrNavItems = [
     { id: "hr-dashboard", label: "Control Center", icon: LayoutGrid },
-    { id: "hr-insights", label: "Operational Insights", icon: ShieldAlert, badge: "7" },
+    { id: "hr-insights", label: "Operational Insights", icon: ShieldAlert, badge: pendingCount > 0 ? pendingCount : null },
     { id: "hr-directory", label: "Employee Directory", icon: Users },
     { id: "hr-attendance", label: "Workforce Attendance", icon: Clock },
     { id: "hr-leave", label: "Leave Management", icon: FileCheck },
     { id: "hr-payroll", label: "Payroll Review", icon: DollarSign },
+    { id: "hr-notifications", label: "Notifications", icon: Bell, badge: unreadCount > 0 ? unreadCount : null },
   ];
 
-  const navItems = isHr ? hrNavItems : employeeNavItems;
+  const adminNavItems = [
+    { id: "admin-dashboard", label: "Admin Console", icon: LayoutGrid },
+    { id: "hr-insights", label: "Operational Insights", icon: ShieldAlert, badge: pendingCount > 0 ? pendingCount : null },
+    { id: "hr-directory", label: "Employee Directory", icon: Users },
+    { id: "hr-attendance", label: "Workforce Attendance", icon: Clock },
+    { id: "hr-leave", label: "Leave Management", icon: FileCheck },
+    { id: "hr-payroll", label: "Payroll Review", icon: DollarSign },
+    { id: "admin-settings", label: "Workspace Settings", icon: Settings },
+  ];
+
+  const navItems = isAdmin ? adminNavItems : isHr ? hrNavItems : employeeNavItems;
 
   return (
     <>
@@ -58,11 +76,11 @@ export function Sidebar({ activeNav, setActiveNav, isMobileOpen, setIsMobileOpen
           {/* Brand Header */}
           <div className="h-16 px-6 border-b border-[#E4E1D3] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#24503F] to-[#3E8368] flex items-center justify-center text-white font-bold text-lg shadow-xs">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#24503F] to-[#3E8368] flex items-center justify-center text-white font-black text-lg shadow-xs">
                 D
               </div>
               <div>
-                <span className="font-bold text-lg text-[#1B2420] tracking-tight block leading-none">
+                <span className="font-black text-lg text-[#1B2420] tracking-tight block leading-none">
                   DAYFLOW
                 </span>
                 <span className="text-[10px] text-[#66716A] font-semibold uppercase tracking-wider block mt-0.5">
@@ -72,19 +90,53 @@ export function Sidebar({ activeNav, setActiveNav, isMobileOpen, setIsMobileOpen
             </div>
           </div>
 
-          {/* Quick Persona Switcher for Hackathon Demo */}
+          {/* Quick Persona Switcher for Hackathon Live Demo */}
           <div className="p-3 mx-3 my-3 bg-[#FAFAF7] rounded-xl border border-[#E4E1D3]">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#66716A] mb-1.5">
-              <span>DEMO PERSONA</span>
+            <div className="flex items-center justify-between text-[11px] font-bold text-[#66716A] mb-1.5">
+              <span>DEMO PERSONA SWITCH</span>
               <Sparkles className="w-3 h-3 text-[#E7A93B]" />
             </div>
-            <button
-              onClick={() => switchRole(isHr ? "Employee" : "HR")}
-              className="w-full py-1.5 px-2 bg-white hover:bg-black/5 text-[#24503F] border border-[#E4E1D3] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <ArrowRightLeft className="w-3.5 h-3.5" />
-              Switch to {isHr ? "Employee View" : "HR Control Center"}
-            </button>
+            <div className="grid grid-cols-3 gap-1">
+              <button
+                onClick={() => {
+                  switchRolePreset("employee");
+                  setActiveNav("dashboard");
+                }}
+                className={`py-1 px-1.5 rounded-lg text-[10px] font-bold text-center transition-all cursor-pointer ${
+                  !isHr
+                    ? "bg-[#24503F] text-white shadow-2xs"
+                    : "bg-white text-[#66716A] hover:bg-[#E4E1D3]/50 border border-[#E4E1D3]"
+                }`}
+              >
+                Employee
+              </button>
+              <button
+                onClick={() => {
+                  switchRolePreset("hr");
+                  setActiveNav("hr-dashboard");
+                }}
+                className={`py-1 px-1.5 rounded-lg text-[10px] font-bold text-center transition-all cursor-pointer ${
+                  isHr && !isAdmin
+                    ? "bg-[#24503F] text-white shadow-2xs"
+                    : "bg-white text-[#66716A] hover:bg-[#E4E1D3]/50 border border-[#E4E1D3]"
+                }`}
+              >
+                HR Lead
+              </button>
+              <button
+                onClick={() => {
+                  switchRolePreset("admin");
+                  setActiveNav("admin-dashboard");
+                }}
+                className={`py-1 px-1.5 rounded-lg text-[10px] font-bold text-center transition-all cursor-pointer ${
+                  isAdmin
+                    ? "bg-[#24503F] text-white shadow-2xs"
+                    : "bg-white text-[#66716A] hover:bg-[#E4E1D3]/50 border border-[#E4E1D3]"
+                }`}
+              >
+                Admin
+              </button>
+            </div>
           </div>
 
           {/* Navigation Items */}
@@ -113,7 +165,7 @@ export function Sidebar({ activeNav, setActiveNav, isMobileOpen, setIsMobileOpen
                     <span>{item.label}</span>
                   </div>
                   {item.badge && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#BE5238] text-white">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#BE5238] text-white animate-pulse">
                       {item.badge}
                     </span>
                   )}
@@ -128,11 +180,11 @@ export function Sidebar({ activeNav, setActiveNav, isMobileOpen, setIsMobileOpen
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 rounded-full bg-[#24503F] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                {user?.name ? user.name.split(" ").map(n => n[0]).join("") : "U"}
+                {(user?.name || user?.firstName || "U")[0]}
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-[#1B2420] truncate">{user?.name || "User"}</p>
-                <p className="text-[10px] text-[#66716A] truncate">{user?.dept || user?.role}</p>
+                <p className="text-[10px] text-[#66716A] truncate font-mono">{user?.employeeId || user?.role}</p>
               </div>
             </div>
             <button

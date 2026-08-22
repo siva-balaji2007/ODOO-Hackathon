@@ -20,6 +20,17 @@ public class Insight {
     private Boolean actionRequired;
     private LocalDateTime createdAt;
 
+    // Decision Engine Structured Fields
+    private String whatHappened;
+    private String why;
+    private String impact;
+    private String recommendedAction;
+    private String actionType;
+    private String actionRoute;
+    private String actionLabel;
+    private Boolean isCorrelated;
+    private Integer riskScore;
+
     public Insight() {
         this.createdAt = LocalDateTime.now();
         this.actionRequired = true;
@@ -144,5 +155,77 @@ public class Insight {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getWhatHappened() {
+        return whatHappened;
+    }
+
+    public void setWhatHappened(String whatHappened) {
+        this.whatHappened = whatHappened;
+    }
+
+    public String getWhy() {
+        return why;
+    }
+
+    public void setWhy(String why) {
+        this.why = why;
+    }
+
+    public String getImpact() {
+        return impact;
+    }
+
+    public void setImpact(String impact) {
+        this.impact = impact;
+    }
+
+    public String getRecommendedAction() {
+        return recommendedAction;
+    }
+
+    public void setRecommendedAction(String recommendedAction) {
+        this.recommendedAction = recommendedAction;
+    }
+
+    public String getActionType() {
+        return actionType;
+    }
+
+    public void setActionType(String actionType) {
+        this.actionType = actionType;
+    }
+
+    public String getActionRoute() {
+        return actionRoute;
+    }
+
+    public void setActionRoute(String actionRoute) {
+        this.actionRoute = actionRoute;
+    }
+
+    public String getActionLabel() {
+        return actionLabel;
+    }
+
+    public void setActionLabel(String actionLabel) {
+        this.actionLabel = actionLabel;
+    }
+
+    public Boolean getIsCorrelated() {
+        return isCorrelated;
+    }
+
+    public void setIsCorrelated(Boolean isCorrelated) {
+        this.isCorrelated = isCorrelated;
+    }
+
+    public Integer getRiskScore() {
+        return riskScore;
+    }
+
+    public void setRiskScore(Integer riskScore) {
+        this.riskScore = riskScore;
     }
 }

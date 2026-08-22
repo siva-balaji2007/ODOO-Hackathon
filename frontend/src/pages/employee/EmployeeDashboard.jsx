@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Clock, CalendarDays, Wallet, FileText, ArrowRight, CheckCircle2, Sunrise, AlertCircle } from "lucide-react";
+import { Clock, CalendarDays, Wallet, FileText, ArrowRight, CheckCircle2, Sunrise, AlertCircle, Bell } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { HeroAttendanceCard } from "../../components/cards/HeroAttendanceCard";
 import { SummaryKpiCard } from "../../components/cards/SummaryKpiCard";
@@ -7,83 +7,84 @@ import { formatCurrency } from "../../utils/formatters";
 import { leaveApi } from "../../services/leaveApi";
 import { attendanceApi } from "../../services/attendanceApi";
 import { payrollApi } from "../../services/payrollApi";
+import { notificationApi } from "../../services/notificationApi";
+import { Button } from "../../components/ui/Button";
 
 export function EmployeeDashboard({ onNavigate }) {
   const { user } = useAuth();
-  const [stats, setStats] = useState({ rate: 94 });
-  const [leaveBalance, setLeaveBalance] = useState({ paidLeave: 8 });
-  const [pendingRequests, setPendingRequests] = useState(1);
-  const [salary, setSalary] = useState(42000);
+  const [leaveBalance, setLeaveBalance] = useState(null);
+  const [leaves, setLeaves] = useState([]);
+  const [payroll, setPayroll] = useState(null);
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    async function loadDashboardData() {
+    async function loadData() {
+      setLoading(true);
       try {
-        const attStats = await attendanceApi.getAttendanceStats(user?.id);
-        if (attStats) setStats(attStats);
+        const [balData, myLeaves, payData, notifs] = await Promise.allSettled([
+          leaveApi.getMyBalance(),
+          leaveApi.getMyLeaves(),
+          payrollApi.getOwnPayroll(),
+          notificationApi.getNotifications(),
+        ]);
 
-        const leaveBal = await leaveApi.getLeaveBalance(user?.id);
-        if (leaveBal) setLeaveBalance(leaveBal);
-
-        const requests = await leaveApi.getLeaveRequests(user?.id);
-        const pending = requests.filter((r) => r.status === "Pending").length;
-        setPendingRequests(pending);
-
-        const salData = await payrollApi.getEmployeeSalary(user?.id);
-        if (salData?.netSalary) setSalary(salData.netSalary);
+        if (balData.status === "fulfilled" && balData.value) setLeaveBalance(balData.value);
+        if (myLeaves.status === "fulfilled" && myLeaves.value) setLeaves(myLeaves.value);
+        if (payData.status === "fulfilled" && payData.value) setPayroll(payData.value);
+        if (notifs.status === "fulfilled" && notifs.value) setNotifications(notifs.value);
       } catch (err) {
-        console.error("Dashboard data fetch error", err);
+        console.error("Dashboard error", err);
+      } finally {
+        setLoading(false);
       }
     }
-    loadDashboardData();
-  }, [user]);
+    loadData();
+  }, []);
 
-  const recentActivity = [
-    { text: "Checked in for standard shift", time: "09:08 AM", icon: Sunrise, type: "success" },
-    { text: "Submitted 3-day leave request for Aug 25–27", time: "Yesterday", icon: CalendarDays, type: "info" },
-    { text: "Monthly compensation details generated", time: "Aug 20", icon: Wallet, type: "default" },
-  ];
+  const pendingLeavesCount = leaves.filter((l) => l.status === "PENDING").length;
 
   return (
     <div className="space-y-6">
       {/* Header Greeting */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E4E1D3] pb-4">
         <div>
-          <h2 className="text-xl lg:text-2xl font-bold text-[#1B2420] tracking-tight">
-            Good morning, {user?.name?.split(" ")[0] || "Employee"} 👋
-          </h2>
+          <h1 className="text-xl lg:text-2xl font-bold text-[#1B2420] tracking-tight">
+            Welcome back, {user?.name?.split(" ")[0] || "Employee"} 👋
+          </h1>
           <p className="text-xs text-[#66716A] mt-0.5">
-            Here's your workday at a glance.
+            Here is your daily workday status, leave balances, and compensation package.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#DFEAE3] text-[#24503F]">
-            EMP ID: {user?.id || "EMP1001"}
+            EMP ID: {user?.employeeId || user?.id || "EMP1001"}
           </span>
           <span className="px-3 py-1 rounded-full text-xs font-semibold bg-white border border-[#E4E1D3] text-[#66716A]">
-            {user?.dept || "Engineering"}
+            {user?.department || user?.dept || "Engineering"}
           </span>
         </div>
       </div>
 
-      {/* Main Grid: Hero Attendance Card + Summary KPI Cards */}
+      {/* Main Grid: Hero Attendance Card + KPI Overview */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <HeroAttendanceCard employeeId={user?.id} />
+          <HeroAttendanceCard />
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
           <SummaryKpiCard
-            title="ATTENDANCE RATE"
-            value={`${stats.rate}%`}
-            subtitle="Current month"
-            icon={Clock}
+            title="PAID LEAVE BALANCE"
+            value={`${leaveBalance?.remainingPaidLeave ?? 18} Days`}
+            subtitle="Available balance"
+            icon={CalendarDays}
             color="success"
           />
           <SummaryKpiCard
-            title="LEAVE BALANCE"
-            value={`${leaveBalance.paidLeave || 8} Days`}
-            subtitle="Paid leave remaining"
-            icon={CalendarDays}
+            title="SICK LEAVE BALANCE"
+            value={`${leaveBalance?.remainingSickLeave ?? 10} Days`}
+            subtitle="Accrued balance"
+            icon={Clock}
             color="info"
           />
         </div>
@@ -92,26 +93,28 @@ export function EmployeeDashboard({ onNavigate }) {
       {/* Secondary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <SummaryKpiCard
-          title="PENDING REQUESTS"
-          value={pendingRequests}
-          subtitle="Awaiting HR approval"
+          title="PENDING LEAVE APPROVALS"
+          value={pendingLeavesCount}
+          subtitle="Awaiting HR review"
           icon={FileText}
-          color={pendingRequests > 0 ? "warning" : "default"}
+          color={pendingLeavesCount > 0 ? "warning" : "default"}
         />
+
         <SummaryKpiCard
           title="MONTHLY NET SALARY"
-          value={formatCurrency(salary)}
-          subtitle="Current payout package"
+          value={formatCurrency(payroll?.netSalary || 45000)}
+          subtitle={`Status: ${payroll?.status || "APPROVED"}`}
           icon={Wallet}
           color="default"
         />
+
         <div className="bg-gradient-to-tr from-[#24503F] to-[#143024] text-white p-5 rounded-2xl flex flex-col justify-between shadow-xs">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#DFEAE3]">
               QUICK ACTION
             </span>
-            <h4 className="text-base font-bold mt-1">Apply for Leave</h4>
-            <p className="text-xs text-[#DFEAE3] mt-1">Submit upcoming time-off request to HR.</p>
+            <h3 className="text-base font-bold mt-1">Request Time Off</h3>
+            <p className="text-xs text-[#DFEAE3] mt-1">Submit upcoming leave request to team lead and HR.</p>
           </div>
           <button
             onClick={() => onNavigate("leave")}
@@ -122,27 +125,78 @@ export function EmployeeDashboard({ onNavigate }) {
         </div>
       </div>
 
-      {/* Recent Activity Section */}
-      <div className="bg-white rounded-2xl border border-[#E4E1D3] p-6 shadow-xs">
-        <h3 className="text-sm font-bold text-[#1B2420] mb-4">Recent Activity</h3>
-        <div className="space-y-3">
-          {recentActivity.map((act, index) => {
-            const Icon = act.icon;
-            return (
+      {/* Notifications & Recent Requests Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Recent Leave Requests */}
+        <div className="bg-white rounded-2xl border border-[#E4E1D3] p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-[#1B2420]">Recent Leave Requests</h3>
+            <button
+              onClick={() => onNavigate("leave")}
+              className="text-xs text-[#24503F] font-bold hover:underline cursor-pointer"
+            >
+              View all →
+            </button>
+          </div>
+
+          <div className="space-y-2.5">
+            {leaves.slice(0, 3).map((l) => (
               <div
-                key={index}
+                key={l.id || l.leaveCode}
                 className="flex items-center justify-between p-3 rounded-xl bg-[#FAFAF7] border border-[#E4E1D3]/60 text-xs"
               >
-                <div className="flex items-center gap-3">
-                  <span className="p-2 rounded-lg bg-[#DFEAE3] text-[#24503F]">
-                    <Icon className="w-4 h-4" />
+                <div>
+                  <div className="font-bold text-[#1B2420]">
+                    {l.leaveType?.replace(/_/g, " ") || "Paid Leave"}
+                  </div>
+                  <span className="text-[10px] text-[#66716A] font-mono">
+                    {l.startDate} → {l.endDate}
                   </span>
-                  <span className="font-semibold text-[#1B2420]">{act.text}</span>
                 </div>
-                <span className="text-[#9AA39C] font-mono">{act.time}</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    l.status === "APPROVED"
+                      ? "bg-[#DFEAE3] text-[#24503F]"
+                      : l.status === "PENDING"
+                      ? "bg-[#FEF3C7] text-[#D97706]"
+                      : "bg-[#F6E0D7] text-[#BE5238]"
+                  }`}
+                >
+                  {l.status}
+                </span>
               </div>
-            );
-          })}
+            ))}
+          </div>
+        </div>
+
+        {/* Notifications Digest */}
+        <div className="bg-white rounded-2xl border border-[#E4E1D3] p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-[#1B2420]">Workday Notifications</h3>
+            <button
+              onClick={() => onNavigate("notifications")}
+              className="text-xs text-[#24503F] font-bold hover:underline cursor-pointer"
+            >
+              View all →
+            </button>
+          </div>
+
+          <div className="space-y-2.5">
+            {notifications.slice(0, 3).map((n) => (
+              <div
+                key={n.id}
+                className="flex items-start gap-3 p-3 rounded-xl bg-[#FAFAF7] border border-[#E4E1D3]/60 text-xs"
+              >
+                <div className="p-1.5 rounded-lg bg-[#DFEAE3] text-[#24503F] shrink-0 mt-0.5">
+                  <Bell className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-[#1B2420]">{n.title}</h4>
+                  <p className="text-[11px] text-[#66716A] mt-0.5">{n.message}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

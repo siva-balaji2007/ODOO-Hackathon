@@ -1,111 +1,144 @@
-import React from "react";
-import { AlertTriangle, Clock, Users, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import React, { useState } from "react";
+import { AlertTriangle, Clock, Users, DollarSign, ArrowUpRight, CheckCircle2, ChevronDown, ChevronUp, Layers } from "lucide-react";
 import { Button } from "../ui/Button";
 
 export function InsightCard({ insight, onAction, onResolve }) {
+  const [expanded, setExpanded] = useState(false);
+
   const {
+    id,
     type,
+    priority,
     severity,
     title,
-    description,
-    previousValue,
-    currentValue,
-    targetEmployee,
-    targetTeam,
+    message,
+    whatHappened,
+    why,
+    impact,
+    recommendedAction,
+    actionType,
+    actionRoute,
+    actionLabel,
+    isCorrelated,
+    riskScore,
+    department,
+    employeeName,
+    employeeId,
     status,
-    time,
+    createdAt,
   } = insight;
 
-  const isPayroll = type === "PAYROLL_VARIANCE";
-  const isAttendance = type === "ATTENDANCE_ANOMALY";
-  const isLeave = type === "LEAVE_RISK";
-
+  const isCritical = priority === "CRITICAL" || severity === "CRITICAL";
+  const isHigh = priority === "HIGH" || severity === "HIGH";
   const isResolved = status === "Resolved";
+
+  const getSourceIcon = () => {
+    if (isCorrelated) return <Layers className="w-4 h-4 text-[#BE5238]" />;
+    if (type?.includes("PAYROLL")) return <DollarSign className="w-4 h-4 text-[#3B82F6]" />;
+    if (type?.includes("ATTENDANCE")) return <Clock className="w-4 h-4 text-[#D97706]" />;
+    return <Users className="w-4 h-4 text-[#1D4ED8]" />;
+  };
+
+  const getBadgeStyle = () => {
+    if (isCritical) return "bg-[#F6E0D7] text-[#BE5238] border-[#BE5238]/30";
+    if (isHigh) return "bg-[#FEF3C7] text-[#D97706] border-[#D97706]/30";
+    return "bg-[#DFEAE3] text-[#24503F] border-[#3E8368]/20";
+  };
 
   return (
     <div
-      className={`p-5 rounded-2xl border transition-all duration-150 ${
+      className={`p-5 rounded-2xl border transition-all duration-150 flex flex-col justify-between ${
         isResolved
           ? "bg-[#FAFAF7] border-[#E4E1D3] opacity-60"
-          : isPayroll
-          ? "bg-white border-[#BE5238]/30 shadow-xs"
-          : isAttendance
+          : isCritical
+          ? "bg-white border-[#BE5238]/40 shadow-xs ring-1 ring-[#BE5238]/10"
+          : isHigh
           ? "bg-white border-[#D97706]/30 shadow-xs"
-          : "bg-white border-[#1D4ED8]/30 shadow-xs"
+          : "bg-white border-[#E4E1D3] shadow-2xs"
       }`}
     >
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
-          {isPayroll && (
-            <span className="p-1.5 rounded-lg bg-[#F6E0D7] text-[#BE5238]">
-              <AlertTriangle className="w-4 h-4" />
-            </span>
-          )}
-          {isAttendance && (
-            <span className="p-1.5 rounded-lg bg-[#FEF3C7] text-[#D97706]">
-              <Clock className="w-4 h-4" />
-            </span>
-          )}
-          {isLeave && (
-            <span className="p-1.5 rounded-lg bg-[#DBEAFE] text-[#1D4ED8]">
-              <Users className="w-4 h-4" />
-            </span>
-          )}
+      <div>
+        {/* Card Header: Source & Priority Badge */}
+        <div className="flex items-start justify-between gap-2 mb-2.5">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-[#FAFAF7] border border-[#E4E1D3]">
+              {getSourceIcon()}
+            </div>
+            <div>
+              <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${getBadgeStyle()}`}>
+                {priority || severity || "MEDIUM"}
+              </span>
+              {isCorrelated && (
+                <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-[#14261F] text-[#9BE1C3]">
+                  CORRELATED
+                </span>
+              )}
+            </div>
+          </div>
 
-          <span
-            className={`text-xs font-bold uppercase tracking-wider ${
-              isPayroll
-                ? "text-[#BE5238]"
-                : isAttendance
-                ? "text-[#D97706]"
-                : "text-[#1D4ED8]"
-            }`}
-          >
-            {title}
-          </span>
+          {department && (
+            <span className="text-[11px] font-bold text-[#66716A] bg-[#FAFAF7] px-2 py-0.5 rounded-md border border-[#E4E1D3]">
+              {department}
+            </span>
+          )}
         </div>
 
-        <span className="text-xs text-[#9AA39C] font-medium">{time}</span>
+        {/* Title & Message */}
+        <h3 className="text-sm font-bold text-[#1B2420] mt-1 leading-snug">
+          {title}
+        </h3>
+        <p className="text-xs text-[#66716A] mt-1 line-clamp-2 leading-relaxed">
+          {message || whatHappened}
+        </p>
+
+        {/* Target Employee/Dept Metadata */}
+        {(employeeName || employeeId) && (
+          <div className="flex items-center gap-2 mt-2.5 text-[11px] text-[#66716A]">
+            <span>Target: <strong className="text-[#1B2420]">{employeeName || employeeId}</strong></span>
+          </div>
+        )}
+
+        {/* Expandable Decision Engine Deep-Dive */}
+        {(whatHappened || recommendedAction) && (
+          <div className="mt-3">
+            <button
+              onClick={() => setExpanded(!expanded)}
+              className="text-[11px] font-bold text-[#24503F] hover:underline inline-flex items-center gap-1 cursor-pointer"
+            >
+              {expanded ? "Hide Decision Details" : "View Decision Breakdown"}
+              {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            </button>
+
+            {expanded && (
+              <div className="mt-2.5 p-3 rounded-xl bg-[#FAFAF7] border border-[#E4E1D3] space-y-2 text-[11px]">
+                {why && (
+                  <div>
+                    <strong className="text-[#66716A] block uppercase text-[9px]">Root Cause:</strong>
+                    <span className="text-[#1B2420]">{why}</span>
+                  </div>
+                )}
+                {impact && (
+                  <div>
+                    <strong className="text-[#BE5238] block uppercase text-[9px]">Operational Impact:</strong>
+                    <span className="text-[#1B2420]">{impact}</span>
+                  </div>
+                )}
+                {recommendedAction && (
+                  <div>
+                    <strong className="text-[#24503F] block uppercase text-[9px]">Recommended Action:</strong>
+                    <span className="text-[#1B2420] font-semibold">{recommendedAction}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      <p className="text-sm font-semibold text-[#1B2420] mb-2">{description}</p>
-
-      {isPayroll && previousValue && currentValue && (
-        <div className="flex items-center gap-4 py-2 px-3 bg-[#FAFAF7] rounded-xl border border-[#E4E1D3] text-xs mb-3">
-          <div>
-            <span className="text-[#66716A] block">Previous</span>
-            <span className="font-semibold text-[#1B2420]">{previousValue}</span>
-          </div>
-          <ArrowUpRight className="w-4 h-4 text-[#BE5238]" />
-          <div>
-            <span className="text-[#66716A] block">Current</span>
-            <span className="font-bold text-[#BE5238]">{currentValue}</span>
-          </div>
-        </div>
-      )}
-
-      {isLeave && insight.teamAvailability && (
-        <div className="mb-3">
-          <div className="flex justify-between text-xs text-[#66716A] mb-1">
-            <span>Team Availability</span>
-            <span className="font-semibold text-[#1B2420]">
-              {insight.teamAvailability}%
-            </span>
-          </div>
-          <div className="w-full h-2 bg-[#E4E1D3] rounded-full overflow-hidden">
-            <div
-              className={`h-full rounded-full ${
-                insight.teamAvailability < 50 ? "bg-[#BE5238]" : "bg-[#D97706]"
-              }`}
-              style={{ width: `${insight.teamAvailability}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#E4E1D3]/60">
-        <span className="text-xs font-medium text-[#66716A]">
-          Status: <strong className="text-[#1B2420]">{status}</strong>
+      {/* Card Action Footer */}
+      <div className="flex items-center justify-between mt-4 pt-3 border-t border-[#E4E1D3]/70">
+        <span className="text-[10px] text-[#9AA39C] font-medium">
+          {isResolved ? "Resolved" : "Action Required"}
         </span>
 
         {!isResolved ? (
@@ -114,23 +147,25 @@ export function InsightCard({ insight, onAction, onResolve }) {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => onResolve(insight.id)}
+                onClick={() => onResolve(id)}
+                className="text-xs"
               >
                 Acknowledge
               </Button>
             )}
             {onAction && (
               <Button
-                variant={isPayroll ? "danger" : "secondary"}
+                variant={isCritical ? "danger" : "primary"}
                 size="sm"
                 onClick={() => onAction(insight)}
+                className="text-xs font-bold"
               >
-                Review
+                {actionLabel || "Review Action"}
               </Button>
             )}
           </div>
         ) : (
-          <span className="inline-flex items-center gap-1 text-xs text-[#3E8368] font-semibold">
+          <span className="inline-flex items-center gap-1 text-xs text-[#3E8368] font-bold">
             <CheckCircle2 className="w-4 h-4" /> Resolved
           </span>
         )}
