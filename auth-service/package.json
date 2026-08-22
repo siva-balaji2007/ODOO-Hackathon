@@ -5,7 +5,8 @@
   "scripts": {
     "start": "node ./bin/www",
     "dev": "nodemon ./bin/www",
-    "test": "node ./tests/run-tests.js"
+    "test": "node ./tests/run-tests.js",
+    "test:e2e": "node ./tests/e2e-live-test.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.0",
